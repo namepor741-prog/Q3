@@ -1,0 +1,1362 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AURUM FLOW — เรดาร์วอลุ่มทอง</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root{
+  --bg:#15110b; --bg-2:#1c1710; --bg-3:#241e15; --bg-4:#2c241a;
+  --line:#332b1f; --line-2:#463b2b;
+  --txt:#ece3d1; --txt-dim:#9c9079; --txt-faint:#6f6553;
+  --gold:#e0b34a; --gold-bright:#f6d27a; --gold-deep:#8a6c2a;
+  --bull:#74ab74; --bull-bright:#a3d49d;
+  --bear:#cf705d; --bear-bright:#e89384;
+  --neutral:#d6a648;
+  --r:10px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--bg);color:var(--txt);font-family:'IBM Plex Sans Thai','Space Grotesk',system-ui,sans-serif;font-size:15px;line-height:1.5}
+body{min-height:100vh;background:
+  radial-gradient(900px 500px at 85% -5%, rgba(224,179,74,0.06), transparent 60%),
+  radial-gradient(700px 400px at 5% 105%, rgba(224,179,74,0.04), transparent 60%),
+  var(--bg)}
+.mono{font-family:'JetBrains Mono',monospace;font-variant-numeric:tabular-nums}
+.eyebrow{font-family:'Space Grotesk',sans-serif;text-transform:uppercase;letter-spacing:.18em;font-size:11px;font-weight:600;color:var(--txt-faint)}
+button{font-family:inherit;cursor:pointer}
+input,select{font-family:inherit}
+::selection{background:rgba(224,179,74,.25)}
+
+/* ---- header ---- */
+header{position:sticky;top:0;z-index:30;background:linear-gradient(180deg,rgba(21,17,11,.97),rgba(21,17,11,.88));backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.bar{max-width:1180px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:11px;flex:1;min-width:200px}
+.mark{width:34px;height:34px;border-radius:9px;background:linear-gradient(145deg,var(--gold-bright),var(--gold-deep));display:grid;place-items:center;color:#1a1409;font-family:'Space Grotesk';font-weight:700;font-size:17px;box-shadow:0 0 0 1px rgba(246,210,122,.3),0 4px 14px rgba(224,179,74,.18);flex-shrink:0}
+.brand h1{font-family:'Space Grotesk';font-size:16px;font-weight:700;letter-spacing:.04em;line-height:1.1}
+.brand .sub{font-size:11.5px;color:var(--txt-dim)}
+.ctrl{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+select,.field{background:var(--bg-3);border:1px solid var(--line-2);color:var(--txt);padding:8px 10px;border-radius:8px;font-size:13px}
+select{cursor:pointer}
+.btn{background:var(--bg-3);border:1px solid var(--line-2);color:var(--txt);padding:8px 13px;border-radius:8px;font-size:13px;font-weight:500;display:inline-flex;align-items:center;gap:6px;transition:.15s}
+.btn:hover{border-color:var(--gold-deep);background:var(--bg-4)}
+.btn.primary{background:linear-gradient(145deg,var(--gold),var(--gold-deep));border-color:var(--gold-bright);color:#1a1409;font-weight:600}
+.btn.primary:hover{filter:brightness(1.08)}
+.status{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--txt-dim)}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--txt-faint);box-shadow:0 0 0 3px rgba(111,101,83,.15)}
+.dot.live{background:var(--bull-bright);box-shadow:0 0 0 3px rgba(116,171,116,.18);animation:pulse 2s infinite}
+.dot.demo{background:var(--neutral);box-shadow:0 0 0 3px rgba(214,166,72,.18)}
+@keyframes pulse{50%{opacity:.45}}
+
+/* ---- tabs ---- */
+.tabs{max-width:1180px;margin:0 auto;padding:0 20px;display:flex;gap:4px;overflow-x:auto;border-bottom:1px solid var(--line);scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{background:none;border:none;color:var(--txt-dim);padding:14px 16px 13px;font-size:14px;font-weight:500;white-space:nowrap;position:relative;transition:.15s;display:flex;align-items:center;gap:8px}
+.tab .idx{font-family:'JetBrains Mono';font-size:10px;color:var(--txt-faint);font-weight:700}
+.tab:hover{color:var(--txt)}
+.tab.on{color:var(--gold-bright)}
+.tab.on::after{content:'';position:absolute;left:12px;right:12px;bottom:-1px;height:2px;background:linear-gradient(90deg,var(--gold),var(--gold-bright));border-radius:2px}
+
+/* ---- layout ---- */
+main{max-width:1180px;margin:0 auto;padding:22px 20px 60px}
+.panel{display:none;animation:fade .35s ease}
+.panel.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.card{background:var(--bg-2);border:1px solid var(--line);border-radius:var(--r);padding:18px}
+.card+.card,.grid+.card,.card+.grid{margin-top:16px}
+.grid{display:grid;gap:16px}
+.g2{grid-template-columns:1fr 1fr}
+.g3{grid-template-columns:repeat(3,1fr)}
+.g4{grid-template-columns:repeat(4,1fr)}
+@media(max-width:840px){.g2,.g3,.g4{grid-template-columns:1fr}}
+.card-h{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
+.card-h h3{font-family:'Space Grotesk';font-size:14px;font-weight:600;letter-spacing:.02em}
+.card-h .note{font-size:11.5px;color:var(--txt-dim)}
+canvas{max-width:100%}
+.chwrap{position:relative;height:240px}
+.chwrap.sm{height:150px}
+.chwrap.lg{height:300px}
+
+/* ---- regime hero ---- */
+.verdict{background:
+  radial-gradient(600px 200px at 50% -40%, rgba(224,179,74,.08),transparent),
+  var(--bg-2);border:1px solid var(--line-2);border-radius:14px;padding:24px;text-align:center;position:relative;overflow:hidden}
+.verdict .lab{font-family:'Space Grotesk';font-size:clamp(26px,6vw,40px);font-weight:700;letter-spacing:.01em;line-height:1.05;margin:2px 0 4px}
+.verdict .sc{font-family:'JetBrains Mono';font-size:13px;color:var(--txt-dim);margin-bottom:18px}
+.verdict .sc b{font-weight:700}
+.gauge{max-width:560px;margin:0 auto}
+.gauge-track{height:13px;border-radius:7px;position:relative;background:linear-gradient(90deg,
+  var(--bear) 0%, var(--bear) 18%, #b08a4a 38%, var(--neutral) 50%, #b0a04a 62%, var(--bull) 82%, var(--bull) 100%);
+  box-shadow:inset 0 1px 3px rgba(0,0,0,.35)}
+.gauge-needle{position:absolute;top:-6px;width:3px;height:25px;background:var(--txt);border-radius:2px;transform:translateX(-50%);box-shadow:0 0 0 2px var(--bg-2),0 0 10px rgba(236,227,209,.5);transition:left .6s cubic-bezier(.22,1,.36,1)}
+.gauge-scale{display:flex;justify-content:space-between;margin-top:9px;font-size:10px;color:var(--txt-faint);font-family:'JetBrains Mono'}
+.conf{display:inline-flex;align-items:center;gap:9px;margin-top:18px;padding:7px 14px;background:var(--bg-3);border:1px solid var(--line-2);border-radius:30px;font-size:12.5px}
+.conf .bar{width:90px;height:6px;background:var(--bg-4);border-radius:3px;overflow:hidden}
+.conf .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--gold),var(--gold-bright));border-radius:3px;transition:width .6s}
+
+/* factor bars */
+.factor{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--line)}
+.factor:last-child{border-bottom:none}
+.factor .nm{width:130px;flex-shrink:0;font-size:13px}
+.factor .nm small{display:block;color:var(--txt-faint);font-size:10.5px}
+.fbar{flex:1;height:8px;background:var(--bg-3);border-radius:4px;position:relative}
+.fbar .mid{position:absolute;left:50%;top:-2px;bottom:-2px;width:1px;background:var(--line-2)}
+.fbar i{position:absolute;top:0;bottom:0;border-radius:4px;transition:.5s}
+.factor .vv{width:54px;text-align:right;font-family:'JetBrains Mono';font-size:12px;flex-shrink:0}
+
+/* stat tiles */
+.stat{background:var(--bg-3);border:1px solid var(--line);border-radius:9px;padding:13px 14px}
+.stat .k{font-size:11px;color:var(--txt-dim);margin-bottom:5px;display:flex;align-items:center;gap:5px}
+.stat .v{font-family:'JetBrains Mono';font-size:19px;font-weight:500;letter-spacing:-.01em}
+.stat .v small{font-size:12px;color:var(--txt-dim)}
+
+.pill{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:20px;font-size:11px;font-weight:600;font-family:'Space Grotesk'}
+.pill.bull{background:rgba(116,171,116,.14);color:var(--bull-bright);border:1px solid rgba(116,171,116,.3)}
+.pill.bear{background:rgba(207,112,93,.14);color:var(--bear-bright);border:1px solid rgba(207,112,93,.3)}
+.pill.neu{background:rgba(214,166,72,.14);color:var(--neutral);border:1px solid rgba(214,166,72,.3)}
+
+/* divergence list */
+.dlist{display:flex;flex-direction:column;gap:9px}
+.divrow{display:flex;align-items:center;gap:12px;background:var(--bg-3);border:1px solid var(--line);border-left-width:3px;border-radius:8px;padding:11px 13px}
+.divrow.bull{border-left-color:var(--bull)}
+.divrow.bear{border-left-color:var(--bear)}
+.divrow .ic{font-size:16px}
+.divrow .tx{flex:1;font-size:13px}
+.divrow .tx small{display:block;color:var(--txt-dim);font-size:11px;margin-top:1px}
+.divrow .tm{font-family:'JetBrains Mono';font-size:11px;color:var(--txt-faint)}
+.empty{text-align:center;color:var(--txt-faint);font-size:13px;padding:26px 10px}
+
+/* profile chart pair */
+.profwrap{display:grid;grid-template-columns:1fr 230px;gap:10px}
+@media(max-width:720px){.profwrap{grid-template-columns:1fr}}
+
+/* COT form */
+.cotgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+@media(max-width:560px){.cotgrid{grid-template-columns:1fr}}
+.inp{display:flex;flex-direction:column;gap:5px}
+.inp label{font-size:12px;color:var(--txt-dim)}
+.inp input{background:var(--bg-3);border:1px solid var(--line-2);color:var(--txt);padding:9px 11px;border-radius:8px;font-family:'JetBrains Mono';font-size:13px}
+.inp input:focus{outline:none;border-color:var(--gold-deep)}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th,td{text-align:right;padding:9px 10px;border-bottom:1px solid var(--line)}
+th{color:var(--txt-dim);font-weight:500;font-size:11px;text-transform:uppercase;letter-spacing:.05em;font-family:'Space Grotesk'}
+th:first-child,td:first-child{text-align:left}
+td.mono{font-family:'JetBrains Mono'}
+.tx-del{background:none;border:none;color:var(--bear);cursor:pointer;font-size:12px;padding:2px 6px;border-radius:5px}
+.tx-del:hover{background:rgba(207,112,93,.12)}
+
+.hint{font-size:12px;color:var(--txt-dim);background:var(--bg-3);border:1px solid var(--line);border-radius:8px;padding:11px 13px;line-height:1.55}
+.bell-badge{position:absolute;top:-5px;right:-5px;background:var(--bear);color:#fff;font-size:10px;font-weight:700;min-width:16px;height:16px;border-radius:9px;display:flex;align-items:center;justify-content:center;padding:0 3px;font-family:'JetBrains Mono'}
+.bell-drop{position:absolute;top:calc(100% + 8px);right:0;width:320px;max-height:380px;overflow-y:auto;background:var(--bg-3);border:1px solid var(--line-2);border-radius:11px;box-shadow:0 14px 36px rgba(0,0,0,.45);padding:12px;z-index:40;display:none}
+.bell-drop.on{display:block}
+.bell-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;gap:8px}
+.bell-h b{font-size:13px;font-family:'Space Grotesk'}
+.alert-row{display:flex;gap:8px;padding:9px 0;border-bottom:1px solid var(--line);font-size:12.5px}
+.alert-row:last-child{border-bottom:none}
+.alert-row .tm{color:var(--txt-faint);font-size:10.5px;font-family:'JetBrains Mono';white-space:nowrap}
+.sess-legend{display:flex;gap:14px;flex-wrap:wrap;font-size:11px;color:var(--txt-dim);margin-top:8px}
+.sess-legend span{display:inline-flex;align-items:center;gap:5px}
+.sess-legend i{width:10px;height:10px;border-radius:3px;display:inline-block}
+.mtf-row{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.mtf-row:last-child{border-bottom:none}
+.mtf-row .tf{width:80px;font-size:13px;font-weight:600;font-family:'Space Grotesk'}
+.mtf-row .sc{flex:1;font-family:'JetBrains Mono';font-size:12px;color:var(--txt-dim)}
+.bullets{display:flex;flex-direction:column;gap:8px;margin-top:14px}
+.bullets div{font-size:12.5px;padding:9px 11px;background:var(--bg-3);border-radius:8px;border-left:3px solid var(--line-2)}
+.bullets div.good{border-left-color:var(--bull)}
+.bullets div.warn{border-left-color:var(--bear)}
+.hint b{color:var(--gold-bright)}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--bg-4);border:1px solid var(--line-2);color:var(--txt);padding:12px 18px;border-radius:10px;font-size:13.5px;box-shadow:0 10px 30px rgba(0,0,0,.4);opacity:0;pointer-events:none;transition:.3s;z-index:60;max-width:90vw}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.toast.err{border-color:var(--bear)}
+
+/* modal */
+.modal{position:fixed;inset:0;background:rgba(8,6,3,.7);backdrop-filter:blur(4px);z-index:50;display:none;align-items:flex-start;justify-content:center;padding:40px 16px;overflow:auto}
+.modal.on{display:flex}
+.sheet{background:var(--bg-2);border:1px solid var(--line-2);border-radius:14px;max-width:460px;width:100%;padding:22px}
+.sheet h2{font-family:'Space Grotesk';font-size:17px;margin-bottom:5px}
+.sheet p{font-size:12.5px;color:var(--txt-dim);margin-bottom:16px;line-height:1.55}
+.row{display:flex;gap:10px;margin-top:16px}
+.row .btn{flex:1;justify-content:center}
+.seg{display:flex;gap:6px;background:var(--bg-3);padding:4px;border-radius:9px;margin-bottom:14px}
+.seg button{flex:1;background:none;border:none;color:var(--txt-dim);padding:8px;border-radius:6px;font-size:12.5px;font-weight:500;font-family:inherit}
+.seg button.on{background:var(--bg-4);color:var(--gold-bright)}
+.drop{border:1.5px dashed var(--line-2);border-radius:10px;padding:24px 16px;text-align:center;color:var(--txt-dim);font-size:13px;cursor:pointer;transition:.15s}
+.drop:hover{border-color:var(--gold-deep);color:var(--txt)}
+footer{max-width:1180px;margin:0 auto;padding:0 20px 30px;color:var(--txt-faint);font-size:11.5px;line-height:1.6}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="bar">
+    <div class="brand">
+      <div class="mark">Au</div>
+      <div>
+        <h1>AURUM&nbsp;FLOW</h1>
+        <div class="sub">เรดาร์วอลุ่ม &amp; แนวโน้มราคาทอง</div>
+      </div>
+    </div>
+    <div class="ctrl">
+      <div class="status"><span class="dot demo" id="srcDot"></span><span id="srcLabel">Demo data</span></div>
+      <select id="symSel" title="สัญลักษณ์">
+        <option value="GLD">GLD · ทอง ETF (มีวอลุ่ม)</option>
+        <option value="XAU/USD">XAU/USD · สปอต</option>
+        <option value="GC=F" disabled>GC · ฟิวเจอร์ (ต้องใช้ CSV)</option>
+      </select>
+      <select id="tfSel" title="ไทม์เฟรม">
+        <option value="1day">1วัน</option>
+        <option value="4h">4ชม</option>
+        <option value="1h" selected>1ชม</option>
+        <option value="30min">30น</option>
+        <option value="15min">15น</option>
+      </select>
+      <select id="autoSel" title="แพลนฟรี Twelve Data จำกัด 800 เครดิต/วัน, 8 เครดิต/นาที — แต่ละรอบโหลดใช้ ~4 เครดิต (ราคา + ดอลลาร์proxy + GLD + SLV) ตั้งรีเฟรชถี่เกินไปติดต่อกันนานๆ อาจชนลิมิตได้">
+        <option value="0">Auto: ปิด</option>
+        <option value="1">Auto: 1 นาที</option>
+        <option value="5">Auto: 5 นาที</option>
+        <option value="15">Auto: 15 นาที</option>
+        <option value="30">Auto: 30 นาที</option>
+      </select>
+      <div style="position:relative">
+        <button class="btn" id="bellBtn">🔔<span id="bellBadge" class="bell-badge" style="display:none">0</span></button>
+        <div class="bell-drop" id="bellDrop">
+          <div class="bell-h"><b>แจ้งเตือน</b><button class="btn" id="bellNotifToggle" style="font-size:11px;padding:5px 9px">เปิดแจ้งเตือนเดสก์ท็อป</button></div>
+          <div id="bellList"><div class="empty">ยังไม่มีแจ้งเตือน — จะขึ้นเมื่อ regime เปลี่ยน, ราคาตัด VWAP, หรือเจอ divergence ใหม่</div></div>
+        </div>
+      </div>
+      <button class="btn" id="srcBtn">แหล่งข้อมูล</button>
+      <button class="btn primary" id="loadBtn">โหลด</button>
+    </div>
+  </div>
+  <nav class="tabs" id="tabs">
+    <button class="tab on" data-p="regime"><span class="idx">01</span>ตัวจับเทรนด์</button>
+    <button class="tab" data-p="profile"><span class="idx">02</span>Volume Profile</button>
+    <button class="tab" data-p="flow"><span class="idx">03</span>Money Flow</button>
+    <button class="tab" data-p="cot"><span class="idx">04</span>ตำแหน่งเงินใหญ่</button>
+    <button class="tab" data-p="overview"><span class="idx">05</span>ภาพรวม</button>
+  </nav>
+</header>
+
+<main>
+  <!-- 01 REGIME -->
+  <section class="panel on" id="p-regime">
+    <div class="verdict">
+      <div class="eyebrow">คำตัดสินเทรนด์ปัจจุบัน</div>
+      <div class="lab" id="rgLabel">—</div>
+      <div class="sc" id="rgScore">รอข้อมูล</div>
+      <div class="gauge">
+        <div class="gauge-track"><div class="gauge-needle" id="rgNeedle" style="left:50%"></div></div>
+        <div class="gauge-scale"><span>ขาลงแรง</span><span>ขาลง</span><span>กลาง</span><span>ขาขึ้น</span><span>ขาขึ้นแรง</span></div>
+      </div>
+      <div class="conf">ความเชื่อมั่น <div class="bar"><i id="rgConfBar" style="width:0%"></i></div><span class="mono" id="rgConfTxt">0%</span></div>
+    </div>
+
+    <div class="grid g4" style="margin-top:16px" id="rgTiles"></div>
+
+    <div class="grid g2" style="margin-top:16px">
+      <div class="card">
+        <div class="card-h"><h3>ปัจจัยที่ใช้ตัดสิน</h3><span class="note">ซ้าย = หมี · ขวา = กระทิง</span></div>
+        <div id="rgFactors"></div>
+      </div>
+      <div class="card">
+        <div class="card-h"><h3>ราคา + เส้นค่าเฉลี่ย</h3><span class="note">EMA20 / EMA50 / VWAP</span></div>
+        <div class="chwrap"><canvas id="rgChart"></canvas></div>
+        <div class="sess-legend">
+          <span><i style="background:rgba(110,140,200,.5)"></i>Asia</span>
+          <span><i style="background:rgba(224,179,74,.5)"></i>London</span>
+          <span><i style="background:rgba(116,171,116,.7)"></i>London+NY overlap</span>
+          <span><i style="background:rgba(116,171,116,.4)"></i>NY</span>
+          <span><i style="background:#e89384"></i>FOMC</span>
+          <span><i style="background:#a3d49d"></i>NFP</span>
+          <span><i style="background:#f6d27a"></i>CPI</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid g2" style="margin-top:16px">
+      <div class="card">
+        <div class="card-h"><h3 id="pivTitle">Pivot Points (รายวัน)</h3>
+          <div class="seg" style="margin:0;padding:3px">
+            <button data-m="daily" class="pivBtn on" style="padding:5px 10px;font-size:11px">รายวัน</button>
+            <button data-m="weekly" class="pivBtn" style="padding:5px 10px;font-size:11px">รายสัปดาห์</button>
+          </div>
+        </div>
+        <div id="pivList"></div>
+        <div class="hint" style="margin-top:12px">คำนวณจาก H/L/C ของแท่ง{วัน/สัปดาห์}ก่อนหน้าที่สมบูรณ์ — เส้น PP/R1/S1 แสดงทับบนกราฟราคาด้วย</div>
+      </div>
+      <div class="card">
+        <div class="card-h"><h3>ความผันผวน (ATR)</h3><span class="note">ATR(14) เทียบเฉลี่ย 50 แท่ง</span></div>
+        <div class="grid g3" id="atrTiles" style="grid-template-columns:1fr"></div>
+        <div class="hint" style="margin-top:12px">📏 <b>ใช้ยังไง:</b> ATR คือ "ระยะสวิงเฉลี่ยต่อแท่ง" เป็นหน่วยราคา — เอาไปตั้ง stop loss ได้ตรงๆ (เช่น SL = 1.5×ATR) "ขยายตัว" = ตลาดแรงขึ้น ระวังโดน stop หลุดง่าย, "หดตัว" = แรงน้อยลง อาจกำลังสร้างฐาน</div>
+      </div>
+    </div>
+    <div class="hint" style="margin-top:14px">⚠️ <b>อ่านยังไง:</b> เกจอ่าน "สภาวะตอนนี้" ไม่ใช่คำทำนายอนาคต — รวมทิศของเส้นค่าเฉลี่ย, โมเมนตัม, ทิศ OBV, ตำแหน่งเทียบ VWAP และวอลุ่มยืนยัน เอาไว้ประกอบจังหวะ ไม่ใช่สัญญาณซื้อขายอัตโนมัติ</div>
+  </section>
+
+  <!-- 02 PROFILE -->
+  <section class="panel" id="p-profile">
+    <div class="grid g4" id="pfTiles"></div>
+    <div class="card" style="margin-top:16px">
+      <div class="card-h"><h3>โปรไฟล์วอลุ่มตามระดับราคา</h3><span class="note">POC · Value Area 70% · VWAP</span></div>
+      <div class="profwrap">
+        <div class="chwrap lg"><canvas id="pfPrice"></canvas></div>
+        <div class="chwrap lg"><canvas id="pfProfile"></canvas></div>
+      </div>
+    </div>
+    <div class="hint" style="margin-top:14px">📊 <b>อ่านยังไง:</b> แถบยาว = วอลุ่มหนา (High Volume Node) ราคามักวนกลับมาแถวนั้น = แนวรับ/ต้าน · แถบสั้น = Low Volume Node ราคามักวิ่งผ่านเร็ว · <b>POC</b> = ราคาที่เทรดหนาสุด · ราคายืนเหนือ Value Area = ฝั่งซื้อคุมเกม</div>
+  </section>
+
+  <!-- 03 FLOW -->
+  <section class="panel" id="p-flow">
+    <div class="card">
+      <div class="card-h"><h3>สัญญาณ Divergence ที่เจอ</h3><span class="note">ราคา vs OBV / MFI</span></div>
+      <div class="dlist" id="divList"></div>
+    </div>
+    <div class="grid g2" style="margin-top:16px">
+      <div class="card"><div class="card-h"><h3>OBV</h3><span class="note">On-Balance Volume</span></div><div class="chwrap sm"><canvas id="obvChart"></canvas></div></div>
+      <div class="card"><div class="card-h"><h3>MFI · 14</h3><span class="note">Money Flow Index · 80/20</span></div><div class="chwrap sm"><canvas id="mfiChart"></canvas></div></div>
+      <div class="card"><div class="card-h"><h3>CMF · 20</h3><span class="note">Chaikin Money Flow</span></div><div class="chwrap sm"><canvas id="cmfChart"></canvas></div></div>
+      <div class="card"><div class="card-h"><h3>A/D Line</h3><span class="note">Accumulation / Distribution</span></div><div class="chwrap sm"><canvas id="adChart"></canvas></div></div>
+    </div>
+    <div class="hint" style="margin-top:14px">💧 <b>อ่านยังไง:</b> ตัวชี้พวกนี้วัด "เงินไหลเข้า/ออก" · <b>Divergence</b> สำคัญสุด — ราคาทำจุดสูงใหม่แต่ OBV/MFI ไม่ตาม = แรงซื้อเริ่มหมด เตือนเทรนด์อาจกลับ · MFI เกิน 80 = ซื้อมากเกิน, ต่ำกว่า 20 = ขายมากเกิน</div>
+  </section>
+
+  <!-- 04 COT -->
+  <section class="panel" id="p-cot">
+    <div class="grid g4" id="cotTiles"></div>
+    <div class="grid g2" style="margin-top:16px">
+      <div class="card">
+        <div class="card-h"><h3>Net Position รายสัปดาห์</h3><span class="note">Commercial vs Large Spec</span></div>
+        <div class="chwrap"><canvas id="cotChart"></canvas></div>
+      </div>
+      <div class="card">
+        <div class="card-h"><h3>Open Interest</h3><span class="note">สัญญาคงค้างทั้งหมด</span></div>
+        <div class="chwrap"><canvas id="oiChart"></canvas></div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:16px">
+      <div class="card-h"><h3>กรอกข้อมูล COT</h3><span class="note">หน่วย: จำนวนสัญญา (contracts)</span></div>
+      <div class="cotgrid">
+        <div class="inp"><label>วันที่รายงาน</label><input type="date" id="cDate"></div>
+        <div class="inp"><label>Open Interest รวม</label><input type="number" id="cOI" placeholder="เช่น 480000"></div>
+        <div class="inp"><label>Commercial — Long (เจ้ามือ/hedger)</label><input type="number" id="cCL" placeholder="long"></div>
+        <div class="inp"><label>Commercial — Short</label><input type="number" id="cCS" placeholder="short"></div>
+        <div class="inp"><label>Large Spec — Long (รายใหญ่)</label><input type="number" id="cLL" placeholder="long"></div>
+        <div class="inp"><label>Large Spec — Short</label><input type="number" id="cLS" placeholder="short"></div>
+      </div>
+      <div class="row">
+        <button class="btn primary" id="cotAdd">เพิ่มสัปดาห์</button>
+        <button class="btn" id="cotFetch">ดึง Gold COT จาก CFTC</button>
+        <button class="btn" id="cotSeed">ใส่ข้อมูลตัวอย่าง</button>
+      </div>
+      <div class="hint" style="margin-top:14px">🏦 ข้อมูล COT ออกทุกศุกร์โดย CFTC (เป็นของวันอังคารที่ผ่านมา) · กดปุ่ม <b>ดึง Gold COT จาก CFTC</b> โหลดข้อมูลจริงล่าสุด ~26 สัปดาห์อัตโนมัติ (Gold COMEX รหัส 088691 รายงาน Legacy Futures-Only) ถ้าเน็ตบล็อกค่อยกรอกมือ</div>
+    </div>
+
+    <div class="card" style="margin-top:16px">
+      <div class="card-h"><h3>ประวัติที่บันทึก</h3><span class="note" id="cotCount">0 สัปดาห์</span></div>
+      <div style="overflow-x:auto">
+        <table id="cotTable">
+          <thead><tr><th>วันที่</th><th>OI</th><th>Comm Net</th><th>Spec Net</th><th>z-score Comm</th><th></th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="hint" style="margin-top:14px">🧭 <b>อ่านยังไง:</b> Commercial คือผู้ใช้ทองจริง/ผู้ป้องกันความเสี่ยง มักสวนตลาด — Comm net long สุดขั้ว (z-score ติดลบมาก) มักใกล้ "ก้น" · Large Spec ตามเทรนด์ — long สุดขั้วบางทีคือฝูงชนแน่นเกินไป · ดูที่ "ใครถืออะไรอยู่" เป็นบริบทเทรนด์ระยะกลาง</div>
+  </section>
+
+  <!-- 05 OVERVIEW -->
+  <section class="panel" id="p-overview">
+    <div class="verdict">
+      <div class="eyebrow">สัญญาณรวมจากทั้ง 4 แท็บ</div>
+      <div class="lab" id="msLabel">—</div>
+      <div class="sc" id="msScore">รอข้อมูล</div>
+      <div class="gauge">
+        <div class="gauge-track"><div class="gauge-needle" id="msNeedle" style="left:50%"></div></div>
+        <div class="gauge-scale"><span>หมีชัด</span><span>หมี</span><span>ผสม</span><span>กระทิง</span><span>กระทิงชัด</span></div>
+      </div>
+    </div>
+    <div class="bullets" id="msBullets"></div>
+    <div class="hint" style="margin-top:14px">🧩 <b>อ่านยังไง:</b> คะแนนนี้ถ่วงน้ำหนัก Regime หลัก (40%) + ความเห็นพ้องหลาย Timeframe (20%) + Divergence ล่าสุด (15%) + ตำแหน่งใน Volume Profile (10%) + COT z-score (15%) ถ้าข้อมูลส่วนใดขาด ระบบจะถ่วงน้ำหนักส่วนที่มีใหม่ให้ครบ 100% เสมอ — ใช้ประกอบการตัดสินใจ ไม่ใช่สัญญาณซื้อขายอัตโนมัติ</div>
+
+    <div class="card" style="margin-top:16px">
+      <div class="card-h"><h3>Multi-timeframe Confluence</h3><span class="note">เทียบ regime ข้าม timeframe (resample จากข้อมูลที่โหลด)</span></div>
+      <div id="mtfList"></div>
+    </div>
+
+    <div class="grid g2" style="margin-top:16px">
+      <div class="card">
+        <div class="card-h"><h3>ตัวแทนดอลลาร์ (Dollar Proxy)</h3><span class="note">1 ÷ EUR/USD — ไม่ใช่ DXY แท้</span></div>
+        <div class="chwrap"><canvas id="dxyChart"></canvas></div>
+        <div class="hint" style="margin-top:12px" id="dxyNote">ต้องใช้แหล่งข้อมูล Twelve Data เพื่อดึงตัวแทนดอลลาร์ (สลับแหล่งข้อมูลที่ปุ่ม "แหล่งข้อมูล")</div>
+      </div>
+      <div class="card">
+        <div class="card-h"><h3>ประวัติสัญญาณ Regime</h3><span class="note">คะแนนรายวัน · เก็บอัตโนมัติทุกครั้งที่โหลด</span></div>
+        <div class="chwrap"><canvas id="histChart"></canvas></div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:16px">
+      <div class="card-h"><h3>ตาราง 14 วันล่าสุด</h3><span class="note" id="histCount">0 รายการ</span></div>
+      <div style="overflow-x:auto"><table id="histTable"><thead><tr><th>วันที่</th><th>สถานะ</th><th>คะแนน</th></tr></thead><tbody></tbody></table></div>
+    </div>
+
+    <div class="grid g2" style="margin-top:16px">
+      <div class="card">
+        <div class="card-h"><h3>Gold/Silver Ratio</h3><span class="note">GLD÷SLV (ETF proxy)</span></div>
+        <div class="chwrap sm"><canvas id="gsrChart"></canvas></div>
+        <div class="hint" style="margin-top:12px" id="gsrNote">ต้องใช้แหล่งข้อมูล Twelve Data หรือ Demo เพื่อดูพาเนลนี้</div>
+      </div>
+      <div class="card">
+        <div class="card-h"><h3>ความแม่นยำสัญญาณ Regime</h3><span class="note">มองไปข้างหน้า 3 entry ของประวัติ</span></div>
+        <div id="accBody"></div>
+      </div>
+    </div>
+
+    <div class="grid g2" style="margin-top:16px">
+      <div class="card">
+        <div class="card-h"><h3>ตั้งเตือนราคาที่กำหนดเอง</h3><span class="note">เตือนครั้งเดียวตอนแตะราคา</span></div>
+        <div class="cotgrid" style="grid-template-columns:1fr 1fr auto">
+          <div class="inp"><label>ราคาที่ต้องการ</label><input type="number" id="paPrice" placeholder="เช่น 4050"></div>
+          <div class="inp"><label>ทิศ</label><select id="paDir" style="padding:9px 11px"><option value="above">ขึ้นถึง</option><option value="below">ลงถึง</option></select></div>
+          <div class="inp"><label>&nbsp;</label><button class="btn primary" id="paAdd">ตั้งเตือน</button></div>
+        </div>
+        <div id="paList" style="margin-top:10px"></div>
+      </div>
+      <div class="card">
+        <div class="card-h"><h3>Export เข้า Journal</h3><span class="note">คัดลอกสรุป หรือดาวน์โหลดเป็น CSV</span></div>
+        <p style="font-size:12.5px;color:var(--txt-dim);margin-bottom:12px">บันทึกสแน็ปช็อตราคา + สัญญาณรวม ณ ขณะนี้ ไปแปะ journal เทรดของต่ายได้เลย</p>
+        <div class="row" style="margin-top:0">
+          <button class="btn primary" id="jCopy">📋 คัดลอกสรุป</button>
+          <button class="btn" id="jSave">+ บันทึกแถวลง CSV</button>
+        </div>
+        <div class="row"><button class="btn" id="jDownload" style="flex:1">⬇ ดาวน์โหลด CSV (<span id="jCount">0</span> แถว)</button></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  AURUM FLOW · ไฟล์เดียวจบ เปิดในเบราว์เซอร์ได้เลย · ข้อมูลนี้เพื่อการศึกษา/วิเคราะห์เท่านั้น ไม่ใช่คำแนะนำการลงทุน — ไม่มีเครื่องมือไหนทำนายอนาคตได้
+</footer>
+
+<!-- source modal -->
+<div class="modal" id="srcModal">
+  <div class="sheet">
+    <h2>แหล่งข้อมูล</h2>
+    <p>เลือกที่มาของแท่งราคา XAU/USD สปอตส่วนใหญ่ดึงมาวอลุ่มเป็น 0 (ตลาด OTC) — ใช้ GLD หรืออัปโหลด CSV จาก MT5 จะมีวอลุ่มจริง</p>
+    <div class="seg" id="srcSeg">
+      <button data-s="demo" class="on">Demo</button>
+      <button data-s="api">Twelve Data</button>
+      <button data-s="csv">อัปโหลด CSV</button>
+    </div>
+    <div id="srcApi" style="display:none">
+      <div class="inp"><label>Twelve Data API Key</label><input type="text" id="apiKey" placeholder="วาง API key ที่นี่"></div>
+      <p style="margin-top:10px;margin-bottom:0">สมัครฟรีที่ twelvedata.com · key เก็บในเครื่องนี้เท่านั้น</p>
+    </div>
+    <div id="srcCsv" style="display:none">
+      <div class="drop" id="dropZone">📁 คลิกเลือกไฟล์ CSV<br><small style="color:var(--txt-faint)">รองรับ MT5 export และ OHLCV ทั่วไป</small></div>
+      <input type="file" id="csvInput" accept=".csv,.txt" style="display:none">
+      <p id="csvInfo" style="margin-top:10px;margin-bottom:0"></p>
+    </div>
+    <div class="row">
+      <button class="btn" id="srcCancel">ปิด</button>
+      <button class="btn primary" id="srcSave">ใช้แหล่งนี้</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============ STATE & UTIL ============ */
+const S = { candles:[], symbol:'GLD', interval:'1h', source:'demo', apiKey:'', cot:[], pendingSrc:'demo', csvData:null, dxyCandles:null, alerts:[], unread:0, history:[], autoMin:0, gldCandles:null, slvCandles:null, priceAlerts:[], journalLog:[], pivotMode:'daily', dxyError:null, gsrError:null };
+let autoTimer=null;
+
+/* ============ ปฏิทินเศรษฐกิจ 2026 (FOMC/NFP/CPI — ยืนยันจากแหล่งทางการ มิ.ย. 2026) ============ */
+const ECON_2026={
+  fomc:['2026-01-28','2026-03-18','2026-04-29','2026-06-17','2026-07-29','2026-09-16','2026-10-28','2026-12-09'],
+  nfp:['2026-01-09','2026-02-06','2026-03-06','2026-04-03','2026-05-08','2026-06-05','2026-07-02','2026-08-07','2026-09-04','2026-10-02','2026-11-06','2026-12-04'],
+  cpi:['2026-01-13','2026-02-11','2026-03-11','2026-04-10','2026-05-12','2026-06-10','2026-07-14','2026-08-12','2026-09-11','2026-10-14','2026-11-10','2026-12-10'],
+};
+function findEconMarkers(candles){
+  const dateIdx={};candles.forEach((k,i)=>{const d=(k.datetime||'').slice(0,10);if(!(d in dateIdx))dateIdx[d]=i;});
+  const markers=[];
+  Object.entries(ECON_2026).forEach(([type,dates])=>{dates.forEach(d=>{if(d in dateIdx)markers.push({type,date:d,idx:dateIdx[d]});});});
+  return markers.sort((a,b)=>a.idx-b.idx);
+}
+const $ = id => document.getElementById(id);
+const charts = {};
+const GOLD='#e0b34a', GOLDB='#f6d27a', BULL='#74ab74', BEAR='#cf705d', NEU='#d6a648', LINE='#332b1f', DIM='#9c9079', FAINT='#6f6553';
+
+function store(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem('af_'+k));localStorage.setItem('af_'+k,JSON.stringify(v));}catch(e){return v===undefined?null:null;}}
+function toast(msg,err){const t=$('toast');t.textContent=msg;t.className='toast show'+(err?' err':'');setTimeout(()=>t.className='toast',2600);}
+const fmt=(n,d=2)=>n==null||isNaN(n)?'—':Number(n).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
+const fmtK=n=>n==null||isNaN(n)?'—':Math.abs(n)>=1000?(n/1000).toFixed(1)+'k':Math.round(n).toString();
+
+Chart.defaults.color=DIM;
+Chart.defaults.font.family="'JetBrains Mono', monospace";
+Chart.defaults.font.size=10;
+const noGrid={grid:{color:LINE,drawTicks:false},border:{color:LINE},ticks:{maxRotation:0,autoSkip:true,maxTicksLimit:6}};
+const baseOpts=(extra={})=>({responsive:true,maintainAspectRatio:false,interaction:{intersect:false,mode:'index'},plugins:{legend:{display:false},tooltip:{backgroundColor:'#241e15',borderColor:LINE,borderWidth:1,titleColor:'#ece3d1',bodyColor:'#9c9079',padding:9,cornerRadius:7}},scales:{x:{...noGrid},y:{...noGrid}},...extra});
+
+/* ============ INDICATOR MATH ============ */
+function ema(vals,p){const k=2/(p+1),out=[];let prev;vals.forEach((v,i)=>{if(v==null){out.push(null);return;}prev=prev===undefined?v:v*k+prev*(1-k);out.push(prev);});return out;}
+function sma(vals,p,i){if(i<p-1)return null;let s=0;for(let j=i-p+1;j<=i;j++)s+=vals[j];return s/p;}
+const tp=c=>(c.high+c.low+c.close)/3;
+
+function calcOBV(c){const o=[0];for(let i=1;i<c.length;i++){const d=c[i].close>c[i-1].close?c[i].volume:c[i].close<c[i-1].close?-c[i].volume:0;o.push(o[i-1]+d);}return o;}
+function calcAD(c){const o=[];let acc=0;c.forEach(k=>{const r=k.high-k.low;const m=r===0?0:((k.close-k.low)-(k.high-k.close))/r;acc+=m*k.volume;o.push(acc);});return o;}
+function calcCMF(c,p=20){const mfv=c.map(k=>{const r=k.high-k.low;return(r===0?0:((k.close-k.low)-(k.high-k.close))/r)*k.volume;});const out=[];for(let i=0;i<c.length;i++){if(i<p-1){out.push(null);continue;}let sm=0,sv=0;for(let j=i-p+1;j<=i;j++){sm+=mfv[j];sv+=c[j].volume;}out.push(sv===0?0:sm/sv);}return out;}
+function calcMFI(c,p=14){const out=[];const raw=c.map(tp);for(let i=0;i<c.length;i++){if(i<p){out.push(null);continue;}let pos=0,neg=0;for(let j=i-p+1;j<=i;j++){const mf=raw[j]*c[j].volume;if(raw[j]>raw[j-1])pos+=mf;else if(raw[j]<raw[j-1])neg+=mf;}out.push(neg===0?100:100-100/(1+pos/neg));}return out;}
+function calcVWAP(c){const out=[];let cumPV=0,cumV=0,day=null;c.forEach(k=>{const d=(k.datetime||'').slice(0,10);if(d!==day){day=d;cumPV=0;cumV=0;}cumPV+=tp(k)*k.volume;cumV+=k.volume;out.push(cumV===0?k.close:cumPV/cumV);});return out;}
+function calcROC(c,p=10){return c.map((k,i)=>i<p?null:(k.close-c[i-p].close)/c[i-p].close*100);}
+function linregSlope(v){const n=v.length;let sx=0,sy=0,sxy=0,sxx=0;for(let i=0;i<n;i++){sx+=i;sy+=v[i];sxy+=i*v[i];sxx+=i*i;}const d=n*sxx-sx*sx;return d===0?0:(n*sxy-sx*sy)/d;}
+
+// pivots for divergence
+function pivots(vals,k=4){const hi=[],lo=[];for(let i=k;i<vals.length-k;i++){let ph=true,pl=true;for(let j=1;j<=k;j++){if(vals[i]<=vals[i-j]||vals[i]<=vals[i+j])ph=false;if(vals[i]>=vals[i-j]||vals[i]>=vals[i+j])pl=false;}if(ph)hi.push(i);if(pl)lo.push(i);}return{hi,lo};}
+function findDivergences(c,obv,mfi){
+  const close=c.map(k=>k.close);const res=[];const piv=pivots(close,4);
+  function chk(idxArr,ind,kind,name){
+    const recent=idxArr.filter(i=>i>=c.length-60).slice(-3);
+    for(let a=0;a<recent.length-1;a++){const i1=recent[a],i2=recent[a+1];if(ind[i1]==null||ind[i2]==null)continue;
+      if(kind==='hi'&&close[i2]>close[i1]&&ind[i2]<ind[i1])res.push({type:'bear',name,i:i2,dt:c[i2].datetime,desc:'ราคาทำจุดสูงใหม่ แต่ '+name+' ต่ำลง — แรงซื้ออ่อนลง'});
+      if(kind==='lo'&&close[i2]<close[i1]&&ind[i2]>ind[i1])res.push({type:'bull',name,i:i2,dt:c[i2].datetime,desc:'ราคาทำจุดต่ำใหม่ แต่ '+name+' สูงขึ้น — แรงขายอ่อนลง'});}
+  }
+  chk(piv.hi,obv,'hi','OBV');chk(piv.lo,obv,'lo','OBV');chk(piv.hi,mfi,'hi','MFI');chk(piv.lo,mfi,'lo','MFI');
+  return res.sort((a,b)=>b.i-a.i).slice(0,5);
+}
+
+// volume profile
+function volProfile(c,bins=22){
+  if(!c.length)return null;
+  let lo=Infinity,hi=-Infinity;c.forEach(k=>{lo=Math.min(lo,k.low);hi=Math.max(hi,k.high);});
+  if(hi<=lo)hi=lo+1;const step=(hi-lo)/bins;const vol=new Array(bins).fill(0);
+  c.forEach(k=>{const b0=Math.max(0,Math.floor((k.low-lo)/step)),b1=Math.min(bins-1,Math.floor((k.high-lo)/step));const span=b1-b0+1;const per=k.volume/span;for(let b=b0;b<=b1;b++)vol[b]+=per;});
+  let poc=0;vol.forEach((v,i)=>{if(v>vol[poc])poc=i;});
+  const total=vol.reduce((a,b)=>a+b,0);let covered=vol[poc],lo_i=poc,hi_i=poc;
+  while(covered<total*0.7&&(lo_i>0||hi_i<bins-1)){const dn=lo_i>0?vol[lo_i-1]:-1,up=hi_i<bins-1?vol[hi_i+1]:-1;if(up>=dn){hi_i++;covered+=vol[hi_i];}else{lo_i--;covered+=vol[lo_i];}}
+  const price=i=>lo+step*(i+0.5);
+  return{vol,bins,lo,hi,step,poc,pocPrice:price(poc),val:price(lo_i),vah:price(hi_i),labels:vol.map((_,i)=>price(i))};
+}
+
+/* ============ REGIME ENGINE ============ */
+function regime(c){
+  if(c.length<55)return null;
+  const n=c.length,last=c[n-1];const close=c.map(k=>k.close);
+  const e20=ema(close,20),e50=ema(close,50),vw=calcVWAP(c),obv=calcOBV(c),roc=calcROC(c,10);
+  // factors -100..100
+  const fTrend=clamp(((last.close-e50[n-1])/e50[n-1]*100)*8 + ((e20[n-1]-e50[n-1])/e50[n-1]*100)*12);
+  const fMom=clamp(roc[n-1]*9);
+  const obvSlope=linregSlope(obv.slice(-20));const obvScale=Math.abs(obvSlope)/(Math.max(...c.slice(-20).map(k=>k.volume))||1);
+  const fObv=clamp(Math.sign(obvSlope)*Math.min(100,obvScale*60));
+  const fVwap=clamp((last.close-vw[n-1])/vw[n-1]*100*14);
+  // volume confirmation: vol expanding in direction of move
+  const recentVol=c.slice(-5).reduce((a,k)=>a+k.volume,0)/5, baseVol=c.slice(-25,-5).reduce((a,k)=>a+k.volume,0)/20;
+  const volExp=baseVol?(recentVol/baseVol-1):0;const dir=Math.sign(roc[n-1]||0);
+  const fVol=clamp(dir*volExp*70);
+  const W={fTrend:.28,fMom:.20,fObv:.20,fVwap:.16,fVol:.16};
+  const score=fTrend*W.fTrend+fMom*W.fMom+fObv*W.fObv+fVwap*W.fVwap+fVol*W.fVol;
+  // agreement -> confidence
+  const fs=[fTrend,fMom,fObv,fVwap,fVol];const sgn=Math.sign(score)||1;
+  const agree=fs.filter(f=>Math.sign(f)===sgn).length/fs.length;
+  const conf=Math.round(Math.min(98,Math.abs(score)*0.55+agree*45));
+  let label,cls;
+  if(score>45){label='ขาขึ้นแรง';cls='bull';}else if(score>18){label='ขาขึ้น (อ่อน)';cls='bull';}
+  else if(score<-45){label='ขาลงแรง';cls='bear';}else if(score<-18){label='ขาลง (อ่อน)';cls='bear';}
+  else{label='ไร้ทิศ / Sideway';cls='neu';}
+  return{score,conf,label,cls,factors:[
+    {nm:'แนวโน้มเส้นค่าเฉลี่ย',sub:'ราคา vs EMA50, EMA20 vs EMA50',v:fTrend},
+    {nm:'โมเมนตัม',sub:'ROC 10 แท่ง',v:fMom},
+    {nm:'ทิศ OBV',sub:'ความชัน 20 แท่ง',v:fObv},
+    {nm:'เทียบ VWAP',sub:'ราคาเหนือ/ใต้ VWAP',v:fVwap},
+    {nm:'วอลุ่มยืนยัน',sub:'วอลุ่มขยายตามทิศ',v:fVol},
+  ],e20,e50,vw};
+}
+function clamp(v){return Math.max(-100,Math.min(100,v));}
+
+/* ============ MULTI-TIMEFRAME RESAMPLE ============ */
+const TF_MIN={'15min':15,'30min':30,'1h':60,'4h':240,'1day':1440};
+function resampleTo(candles,target){
+  if(!candles||!candles.length)return[];
+  const out=[];let bucket=null,key=null;
+  candles.forEach(k=>{
+    const dt=k.datetime||'';const date=dt.slice(0,10);const hour=parseInt(dt.slice(11,13),10)||0;
+    let bKey;
+    if(target==='week'){const d=new Date(date+'T00:00:00Z');const day=(d.getUTCDay()+6)%7;bKey=new Date(d.getTime()-day*86400000).toISOString().slice(0,10);}
+    else if(target==='1day')bKey=date;else if(target==='4h')bKey=date+'_'+Math.floor(hour/4);else bKey=date+'_'+hour;
+    if(bKey!==key){if(bucket)out.push(bucket);bucket={datetime:dt,open:k.open,high:k.high,low:k.low,close:k.close,volume:k.volume};key=bKey;}
+    else{bucket.high=Math.max(bucket.high,k.high);bucket.low=Math.min(bucket.low,k.low);bucket.close=k.close;bucket.volume+=k.volume;}
+  });
+  if(bucket)out.push(bucket);
+  return out;
+}
+function canDerive(baseInterval,target){return(TF_MIN[baseInterval]||60)<=TF_MIN[target];}
+function mtfConfluence(c,baseInterval){
+  const tiers=[{key:'1h',lab:'1 ชั่วโมง'},{key:'4h',lab:'4 ชั่วโมง'},{key:'1day',lab:'1 วัน'}];
+  return tiers.map(t=>{
+    if(!canDerive(baseInterval,t.key))return{...t,status:'na',reason:'TF หลักหยาบกว่านี้ — derive ไม่ได้'};
+    const series=t.key===baseInterval?c:resampleTo(c,t.key);
+    if(series.length<55)return{...t,status:'short',reason:'ข้อมูลสะสมยังไม่พอ (ต้องการ ≥55 แท่ง)'};
+    const r=regime(series);
+    if(!r)return{...t,status:'short',reason:'คำนวณไม่ได้'};
+    return{...t,status:'ok',score:r.score,label:r.label,cls:r.cls};
+  });
+}
+
+/* ============ CORRELATION (DXY proxy via 1/EUR-USD) ============ */
+function pearson(xs,ys){
+  const n=Math.min(xs.length,ys.length);if(n<5)return null;
+  let sx=0,sy=0,sxy=0,sxx=0,syy=0;
+  for(let i=0;i<n;i++){sx+=xs[i];sy+=ys[i];sxy+=xs[i]*ys[i];sxx+=xs[i]*xs[i];syy+=ys[i]*ys[i];}
+  const num=n*sxy-sx*sy;const den=Math.sqrt((n*sxx-sx*sx)*(n*syy-sy*sy));
+  return den===0?0:num/den;
+}
+function pctReturns(closes){const out=[];for(let i=1;i<closes.length;i++)out.push((closes[i]-closes[i-1])/closes[i-1]);return out;}
+function invertCandle(k){return{datetime:k.datetime,open:1/k.open,high:1/k.low,low:1/k.high,close:1/k.close,volume:k.volume};}
+
+/* ============ MASTER SIGNAL (รวม 4 แท็บ) ============ */
+function computeMasterSignal({mainScore,mtfTiers,divs,vpPos,cotZ}){
+  const terms=[{key:'main',val:mainScore,weight:.40,note:null}];
+  const derivable=(mtfTiers||[]).filter(t=>t.status==='ok');
+  if(derivable.length){
+    const refSign=Math.abs(mainScore)>=5?Math.sign(mainScore):Math.sign(derivable.reduce((a,t)=>a+t.score,0));
+    const agree=refSign===0?derivable.length/2:derivable.filter(t=>Math.sign(t.score)===refSign).length;
+    const ratio=agree/derivable.length;
+    terms.push({key:'mtf',val:(refSign||1)*((ratio*2-1)*100),weight:.20,note:Math.round(agree)+'/'+derivable.length+' timeframe เห็นพ้อง'});
+  }
+  const recentDiv=(divs||[]).find(d=>d.recent);
+  if(recentDiv){terms.push({key:'div',val:recentDiv.type==='bear'?-50:50,weight:.15,note:(recentDiv.type==='bear'?'Bearish':'Bullish')+' Divergence ล่าสุด ('+recentDiv.name+')'});}
+  if(vpPos&&vpPos!=='in'){terms.push({key:'vp',val:vpPos==='above'?60:-60,weight:.10,note:'ราคาอยู่ '+(vpPos==='above'?'เหนือ':'ใต้')+' Value Area'});}
+  if(cotZ!=null){terms.push({key:'cot',val:clamp(-cotZ*40),weight:.15,note:'COT z-score Commercial = '+cotZ.toFixed(2)});}
+  const totalW=terms.reduce((a,t)=>a+t.weight,0);
+  const score=clamp(terms.reduce((a,t)=>a+t.val*t.weight,0)/totalW);
+  let label,cls;
+  if(score>50){label='สัญญาณเห็นพ้องชัดเจน · กระทิง';cls='bull';}
+  else if(score>20){label='ค่อนไปทางกระทิง';cls='bull';}
+  else if(score<-50){label='สัญญาณเห็นพ้องชัดเจน · หมี';cls='bear';}
+  else if(score<-20){label='ค่อนไปทางหมี';cls='bear';}
+  else{label='สัญญาณผสม / ยังไม่ชัดเจน';cls='neu';}
+  return{score,label,cls,terms};
+}
+
+/* ============ ALERTS ============ */
+function checkAlerts(prevState,curr){
+  const alerts=[];
+  if(prevState.regimeCls&&prevState.regimeCls!==curr.regimeCls)alerts.push({type:'regime',icon:'🔄',msg:'Regime เปลี่ยนจาก '+regimeLabelOf(prevState.regimeCls)+' → '+regimeLabelOf(curr.regimeCls)});
+  if(prevState.vwapSide!=null&&prevState.vwapSide!==curr.vwapSide)alerts.push({type:'vwap',icon:'📐',msg:'ราคาตัด VWAP ('+(curr.vwapSide>0?'ขึ้นเหนือ':'ลงใต้')+')'});
+  if(prevState.lastDivIdx!=null&&curr.lastDivIdx!=null&&curr.lastDivIdx!==prevState.lastDivIdx)alerts.push({type:'div',icon:'⚠️',msg:'พบ Divergence ใหม่ในกราฟ Money Flow'});
+  return alerts;
+}
+function regimeLabelOf(cls){return cls==='bull'?'กระทิง':cls==='bear'?'หมี':'ไร้ทิศ';}
+
+/* ============ SESSION ZONES (สำหรับกราฟราคาแท็บ 01) ============ */
+function sessionBandsPlugin(candles){
+  return{id:'sessionBands',beforeDatasetsDraw(chart){
+    const{ctx,chartArea,scales:{x}}=chart;if(!chartArea)return;
+    ctx.save();
+    const slot=(x.getPixelForValue(1)-x.getPixelForValue(0))||4;
+    candles.forEach((k,i)=>{
+      const h=parseInt((k.datetime||'').slice(11,13),10);if(isNaN(h))return;
+      let color=null;
+      if(h>=0&&h<8)color='rgba(110,140,200,0.05)';        // Asia
+      else if(h>=8&&h<13)color='rgba(224,179,74,0.045)';   // London
+      else if(h>=13&&h<17)color='rgba(116,171,116,0.07)';  // London+NY overlap (ทองแอคทีฟสุด)
+      else if(h>=17&&h<22)color='rgba(116,171,116,0.04)';  // NY only
+      if(!color)return;
+      const px=x.getPixelForValue(i);
+      ctx.fillStyle=color;ctx.fillRect(px-slot/2,chartArea.top,slot,chartArea.bottom-chartArea.top);
+    });
+    ctx.restore();
+  }};
+}
+
+/* ============ ECON CALENDAR PLUGIN (เส้นมาร์ค FOMC/NFP/CPI บนกราฟราคา) ============ */
+function econMarkersPlugin(candles){
+  const markers=findEconMarkers(candles);
+  const COL={fomc:'#e89384',nfp:'#a3d49d',cpi:'#f6d27a'};
+  const LAB={fomc:'FOMC',nfp:'NFP',cpi:'CPI'};
+  return{id:'econMarkers',afterDatasetsDraw(chart){
+    if(!markers.length)return;
+    const{ctx,chartArea,scales:{x}}=chart;ctx.save();
+    markers.forEach(m=>{
+      const px=x.getPixelForValue(m.idx);
+      ctx.strokeStyle=COL[m.type];ctx.lineWidth=1;ctx.setLineDash([3,3]);
+      ctx.beginPath();ctx.moveTo(px,chartArea.top);ctx.lineTo(px,chartArea.bottom);ctx.stroke();
+      ctx.setLineDash([]);ctx.fillStyle=COL[m.type];ctx.font='9px JetBrains Mono, monospace';
+      ctx.fillText(LAB[m.type],px+3,chartArea.top+10);
+    });
+    ctx.restore();
+  }};
+}
+
+/* ============ SIGNAL ACCURACY BACKTEST ============ */
+function computeAccuracy(history,lookahead=3){
+  const scored=history.length>lookahead?history.slice(0,-lookahead):[];
+  let bullTotal=0,bullHit=0,bearTotal=0,bearHit=0;
+  scored.forEach((h,i)=>{
+    const future=history[i+lookahead];
+    if(!future||h.close==null||future.close==null)return;
+    const up=future.close>h.close;
+    if(h.cls==='bull'){bullTotal++;if(up)bullHit++;}
+    else if(h.cls==='bear'){bearTotal++;if(!up)bearHit++;}
+  });
+  const overallTotal=bullTotal+bearTotal,overallHit=bullHit+bearHit;
+  return{bullTotal,bullHit,bearTotal,bearHit,overallTotal,overallHit,
+    bullAcc:bullTotal?bullHit/bullTotal*100:null,bearAcc:bearTotal?bearHit/bearTotal*100:null,
+    overallAcc:overallTotal?overallHit/overallTotal*100:null};
+}
+
+/* ============ PIVOT POINTS (Daily/Weekly) ============ */
+function computePivots(bar){
+  const{high:H,low:L,close:C}=bar;const PP=(H+L+C)/3;
+  return{PP,R1:2*PP-L,S1:2*PP-H,R2:PP+(H-L),S2:PP-(H-L),R3:H+2*(PP-L),S3:L-2*(H-PP)};
+}
+function pivotsFor(c,mode){
+  const buckets=resampleTo(c,mode==='weekly'?'week':'1day');
+  if(buckets.length<2)return null;
+  return computePivots(buckets[buckets.length-2]);
+}
+
+/* ============ ATR / VOLATILITY REGIME ============ */
+function calcATR(c,p=14){
+  const tr=[];
+  for(let i=0;i<c.length;i++){
+    if(i===0){tr.push(c[i].high-c[i].low);continue;}
+    tr.push(Math.max(c[i].high-c[i].low,Math.abs(c[i].high-c[i-1].close),Math.abs(c[i].low-c[i-1].close)));
+  }
+  const atr=[];let prev;
+  tr.forEach((v,i)=>{
+    if(i<p-1){atr.push(null);return;}
+    if(i===p-1){prev=tr.slice(0,p).reduce((a,b)=>a+b,0)/p;atr.push(prev);return;}
+    prev=(prev*(p-1)+v)/p;atr.push(prev);
+  });
+  return atr;
+}
+function volRegime(atr,lookback=50){
+  const valid=atr.filter(v=>v!=null);if(valid.length<10)return null;
+  const cur=valid[valid.length-1];const win=valid.slice(-Math.min(lookback,valid.length));
+  const avg=win.reduce((a,b)=>a+b,0)/win.length;const ratio=avg?cur/avg:1;
+  let label,cls;
+  if(ratio>1.3){label='ผันผวนขยายตัว (Expansion)';cls='bear';}
+  else if(ratio<0.7){label='ผันผวนหดตัว (Contraction)';cls='bull';}
+  else{label='ปรกติ';cls='neu';}
+  return{cur,avg,ratio,label,cls,series:atr};
+}
+
+/* ============ CUSTOM PRICE ALERTS ============ */
+function checkPriceAlerts(alerts,lastClose){
+  const fired=[];
+  alerts.forEach(a=>{
+    if(a.triggered)return;
+    const hit=a.dir==='above'?lastClose>=a.price:lastClose<=a.price;
+    if(hit){a.triggered=true;fired.push(a);}
+  });
+  return fired;
+}
+
+/* ============ CSV EXPORT (Journal) ============ */
+function toCSVRow(fields){
+  return fields.map(f=>{const s=String(f??'');return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;}).join(',');
+}
+function downloadCSV(filename,rows){
+  const csv='\uFEFF'+rows.map(toCSVRow).join('\n');
+  const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'});
+  const url=URL.createObjectURL(blob);const a=document.createElement('a');
+  a.href=url;a.download=filename;document.body.appendChild(a);a.click();document.body.removeChild(a);URL.revokeObjectURL(url);
+}
+
+/* ============ RENDER ============ */
+function makeChart(id,cfg){if(charts[id])charts[id].destroy();charts[id]=new Chart($(id),cfg);}
+
+function renderAll(){
+  const c=S.candles;
+  if(!c||c.length<5){toast('ข้อมูลไม่พอ',true);return;}
+  renderRegime(c);renderProfile(c);renderFlow(c);renderOverview(c);
+}
+
+function renderRegime(c){
+  const r=regime(c);
+  if(!r){$('rgLabel').textContent='ข้อมูลไม่พอ';return;}
+  $('rgLabel').textContent=r.label;
+  $('rgLabel').style.color=r.cls==='bull'?BULL:r.cls==='bear'?BEAR:NEU;
+  $('rgScore').innerHTML='คะแนนรวม <b>'+(r.score>0?'+':'')+r.score.toFixed(0)+'</b> · ช่วง −100 ถึง +100';
+  $('rgNeedle').style.left=((r.score+100)/2)+'%';
+  $('rgConfBar').style.width=r.conf+'%';$('rgConfTxt').textContent=r.conf+'%';
+
+  const last=c[c.length-1],prev=c[c.length-2];const chg=(last.close-prev.close)/prev.close*100;
+  $('rgTiles').innerHTML=[
+    tile('ราคาปิดล่าสุด',fmt(last.close),(chg>=0?'+':'')+chg.toFixed(2)+'%',chg>=0?'bull':'bear'),
+    tile('สถานะ','',r.label,r.cls,true),
+    tile('วอลุ่มล่าสุด',fmtK(last.volume),'',''),
+    tile('ความเชื่อมั่น',r.conf+'%','',''),
+  ].join('');
+
+  $('rgFactors').innerHTML=r.factors.map(f=>{
+    const col=f.v>=0?BULL:BEAR;const w=Math.abs(f.v)/2;const left=f.v>=0?50:50-w;
+    return `<div class="factor"><div class="nm">${f.nm}<small>${f.sub}</small></div>
+      <div class="fbar"><div class="mid"></div><i style="left:${left}%;width:${w}%;background:${col}"></i></div>
+      <div class="vv" style="color:${col}">${f.v>0?'+':''}${f.v.toFixed(0)}</div></div>`;
+  }).join('');
+
+  const piv=pivotsFor(c,S.pivotMode);
+  const labels=c.map(k=>shortDate(k.datetime));
+  const flat=v=>c.map(()=>v);
+  const datasets=[
+    {label:'ราคา',data:c.map(k=>k.close),borderColor:GOLDB,borderWidth:2,pointRadius:0,tension:.15},
+    {label:'EMA20',data:r.e20,borderColor:BULL,borderWidth:1.2,pointRadius:0,borderDash:[],tension:.15},
+    {label:'EMA50',data:r.e50,borderColor:BEAR,borderWidth:1.2,pointRadius:0,tension:.15},
+    {label:'VWAP',data:r.vw,borderColor:DIM,borderWidth:1,pointRadius:0,borderDash:[4,3],tension:.1},
+  ];
+  if(piv){
+    datasets.push({label:'Pivot PP',data:flat(piv.PP),borderColor:NEU,borderWidth:1,pointRadius:0,borderDash:[5,4]});
+    datasets.push({label:'R1',data:flat(piv.R1),borderColor:'#9a5a52',borderWidth:1,pointRadius:0,borderDash:[2,3]});
+    datasets.push({label:'S1',data:flat(piv.S1),borderColor:'#4f7a52',borderWidth:1,pointRadius:0,borderDash:[2,3]});
+  }
+  makeChart('rgChart',{type:'line',data:{labels,datasets},options:baseOpts(),plugins:[sessionBandsPlugin(c),econMarkersPlugin(c)]});
+
+  $('pivTitle').textContent=S.pivotMode==='weekly'?'Pivot Points (รายสัปดาห์)':'Pivot Points (รายวัน)';
+  if(!piv){$('pivList').innerHTML='<div class="empty">ข้อมูลยังไม่พอสำหรับคำนวณ pivot</div>';}
+  else{
+    const rows=[['R3',piv.R3,'bear'],['R2',piv.R2,'bear'],['R1',piv.R1,'bear'],['PP',piv.PP,'neu'],['S1',piv.S1,'bull'],['S2',piv.S2,'bull'],['S3',piv.S3,'bull']];
+    $('pivList').innerHTML=rows.map(([k,v,cls])=>{
+      const col=cls==='bull'?BULL:cls==='bear'?BEAR:NEU;
+      return `<div class="mtf-row"><div class="tf" style="color:${col}">${k}</div><div class="sc mono" style="color:${col}">${fmt(v)}</div></div>`;
+    }).join('');
+  }
+
+  const atr=calcATR(c,14);const vr=volRegime(atr,50);
+  if(!vr){$('atrTiles').innerHTML=tile('ATR(14)','—','ข้อมูลยังไม่พอ','');}
+  else{
+    const pct=(vr.cur/last.close*100).toFixed(2);
+    $('atrTiles').innerHTML=[
+      tile('ATR(14) ปัจจุบัน','$'+fmt(vr.cur),pct+'% ของราคา',''),
+      tile('ATR เฉลี่ย 50 แท่ง','$'+fmt(vr.avg),'',''),
+      tile('สถานะความผันผวน','',vr.label,vr.cls,true),
+    ].join('');
+  }
+}
+
+function renderProfile(c){
+  const win=c.slice(-Math.min(c.length,180));
+  const p=volProfile(win,22);if(!p)return;
+  const vw=calcVWAP(win);const last=win[win.length-1];
+  $('pfTiles').innerHTML=[
+    tile('POC',fmt(p.pocPrice),'จุดเทรดหนาสุด','neu'),
+    tile('Value Area High',fmt(p.vah),'',''),
+    tile('Value Area Low',fmt(p.val),'',''),
+    tile('ราคาอยู่ตรงไหน', last.close>p.vah?'เหนือ VA':last.close<p.val?'ใต้ VA':'ใน VA', last.close>p.vah?'ฝั่งซื้อคุม':last.close<p.val?'ฝั่งขายคุม':'สมดุล', last.close>p.vah?'bull':last.close<p.val?'bear':'neu',true),
+  ].join('');
+
+  const labels=win.map(k=>shortDate(k.datetime));
+  const flat=v=>win.map(()=>v);
+  makeChart('pfPrice',{type:'line',data:{labels,datasets:[
+    {label:'ราคา',data:win.map(k=>k.close),borderColor:GOLDB,borderWidth:2,pointRadius:0,tension:.15},
+    {label:'VWAP',data:vw,borderColor:DIM,borderWidth:1,pointRadius:0,borderDash:[4,3]},
+    {label:'POC',data:flat(p.pocPrice),borderColor:NEU,borderWidth:1.3,pointRadius:0,borderDash:[6,4]},
+    {label:'VAH',data:flat(p.vah),borderColor:'#5e7a5e',borderWidth:1,pointRadius:0,borderDash:[2,3]},
+    {label:'VAL',data:flat(p.val),borderColor:'#5e7a5e',borderWidth:1,pointRadius:0,borderDash:[2,3]},
+  ]},options:baseOpts({scales:{x:noGrid,y:{...noGrid,position:'right'}}})});
+
+  const colors=p.vol.map((_,i)=>i===p.poc?GOLD:(p.labels[i]>=p.val&&p.labels[i]<=p.vah?'#6b5a35':'#473c2a'));
+  makeChart('pfProfile',{type:'bar',data:{labels:p.labels.map(v=>fmt(v,1)),datasets:[{data:p.vol,backgroundColor:colors,borderWidth:0,barPercentage:.96,categoryPercentage:1}]},
+    options:baseOpts({indexAxis:'y',scales:{x:{grid:{display:false},border:{display:false},ticks:{display:false}},y:{reverse:false,grid:{display:false},border:{color:LINE},ticks:{font:{size:8},autoSkip:true,maxTicksLimit:11}}},plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>'วอลุ่ม '+fmtK(ctx.raw)}}}})});
+}
+
+function renderFlow(c){
+  const obv=calcOBV(c),mfi=calcMFI(c,14),cmf=calcCMF(c,20),ad=calcAD(c);
+  const labels=c.map(k=>shortDate(k.datetime));
+  const slim={scales:{x:{...noGrid,ticks:{...noGrid.ticks,maxTicksLimit:5}},y:{...noGrid,ticks:{maxTicksLimit:4}}}};
+  makeChart('obvChart',{type:'line',data:{labels,datasets:[{data:obv,borderColor:GOLDB,borderWidth:1.6,pointRadius:0,fill:true,backgroundColor:'rgba(224,179,74,.07)',tension:.15}]},options:baseOpts(slim)});
+  makeChart('mfiChart',{type:'line',data:{labels,datasets:[
+    {data:mfi,borderColor:NEU,borderWidth:1.6,pointRadius:0,tension:.15},
+    {data:c.map(()=>80),borderColor:'rgba(207,112,93,.45)',borderWidth:1,pointRadius:0,borderDash:[3,3]},
+    {data:c.map(()=>20),borderColor:'rgba(116,171,116,.45)',borderWidth:1,pointRadius:0,borderDash:[3,3]},
+  ]},options:baseOpts({scales:{x:slim.scales.x,y:{...noGrid,min:0,max:100,ticks:{maxTicksLimit:4}}}})});
+  makeChart('cmfChart',{type:'line',data:{labels,datasets:[
+    {data:cmf,borderColor:BULL,borderWidth:1.6,pointRadius:0,tension:.15,segment:{borderColor:ctx=>ctx.p1.parsed.y<0?BEAR:BULL}},
+    {data:c.map(()=>0),borderColor:LINE,borderWidth:1,pointRadius:0},
+  ]},options:baseOpts(slim)});
+  makeChart('adChart',{type:'line',data:{labels,datasets:[{data:ad,borderColor:GOLDB,borderWidth:1.6,pointRadius:0,fill:true,backgroundColor:'rgba(224,179,74,.07)',tension:.15}]},options:baseOpts(slim)});
+
+  const divs=findDivergences(c,obv,mfi);
+  $('divList').innerHTML=divs.length?divs.map(d=>`
+    <div class="divrow ${d.type}"><span class="ic">${d.type==='bull'?'📈':'📉'}</span>
+    <div class="tx"><b>${d.type==='bull'?'Bullish':'Bearish'} Divergence · ${d.name}</b><small>${d.desc}</small></div>
+    <span class="tm">${shortDate(d.dt)}</span></div>`).join('')
+    :'<div class="empty">ยังไม่เจอ divergence ชัดเจนในช่วงนี้ — เทรนด์กับวอลุ่มยังไปทางเดียวกัน</div>';
+}
+
+/* ============ OVERVIEW (สัญญาณรวม / MTF / DXY / ประวัติ) ============ */
+function renderOverview(c){
+  const r=regime(c);
+  if(!r){$('msLabel').textContent='ข้อมูลไม่พอ';return;}
+  const obv=calcOBV(c),mfi=calcMFI(c,14);
+  const divsRaw=findDivergences(c,obv,mfi);
+  const divs=divsRaw.map(d=>({...d,recent:d.i>=c.length-3}));
+  const vp=volProfile(c.slice(-180));
+  const last=c[c.length-1];
+  const vpPos=vp?(last.close>vp.vah?'above':last.close<vp.val?'below':'in'):null;
+  const mtf=mtfConfluence(c,S.interval);
+
+  let cotZ=null;
+  if(S.cot.length){
+    const d=S.cot.slice().sort((a,b)=>a.date.localeCompare(b.date));
+    const cnet=d.map(x=>x.cl-x.cs);const mean=cnet.reduce((a,b)=>a+b,0)/cnet.length;
+    const sd=Math.sqrt(cnet.reduce((a,b)=>a+(b-mean)**2,0)/cnet.length)||1;
+    cotZ=(cnet[cnet.length-1]-mean)/sd;
+  }
+
+  const master=computeMasterSignal({mainScore:r.score,mtfTiers:mtf,divs,vpPos,cotZ});
+  $('msLabel').textContent=master.label;
+  $('msLabel').style.color=master.cls==='bull'?BULL:master.cls==='bear'?BEAR:NEU;
+  $('msScore').innerHTML='คะแนนรวม <b>'+(master.score>0?'+':'')+master.score.toFixed(0)+'</b> · ช่วง −100 ถึง +100';
+  $('msNeedle').style.left=((master.score+100)/2)+'%';
+
+  $('msBullets').innerHTML=master.terms.map(t=>{
+    if(t.key==='main'){
+      const cls=r.cls==='bull'?'good':r.cls==='bear'?'warn':'';
+      return `<div class="${cls}">Regime หลัก (${S.interval}): ${r.label} (คะแนน ${r.score>0?'+':''}${r.score.toFixed(0)})</div>`;
+    }
+    const good=t.val*(Math.sign(master.score)||1)>=0;
+    return `<div class="${good?'good':'warn'}">${t.note}</div>`;
+  }).join('');
+
+  $('mtfList').innerHTML=mtf.map(t=>{
+    if(t.status!=='ok')return `<div class="mtf-row"><div class="tf">${t.lab}</div><div class="sc" style="color:var(--txt-faint)">N/A — ${t.reason}</div></div>`;
+    const col=t.cls==='bull'?BULL:t.cls==='bear'?BEAR:NEU;
+    return `<div class="mtf-row"><div class="tf">${t.lab}</div><div class="sc" style="color:${col}">${t.label} · ${t.score>0?'+':''}${t.score.toFixed(0)}</div></div>`;
+  }).join('');
+
+  renderDXYPanel(c);
+  renderGSR(c);
+  updateHistory(c,r);
+  renderHistory();
+  renderAccuracy();
+  renderPriceAlerts();
+
+  // alert detection
+  const vwapSide=last.close>=r.vw[r.vw.length-1]?1:-1;
+  const lastDivIdx=divsRaw.length?divsRaw[0].i:null;
+  const curr={regimeCls:r.cls,vwapSide,lastDivIdx};
+  const prevState=store('alertState')||{};
+  const newAlerts=checkAlerts(prevState,curr);
+  newAlerts.forEach(pushAlert);
+  store('alertState',curr);
+}
+
+function renderDXYPanel(c){
+  const dxy=S.dxyCandles;const note=$('dxyNote');
+  if(!dxy||dxy.length<10){
+    note.innerHTML=S.source==='csv'?'CSV ไม่มีข้อมูลดอลลาร์ในตัว — สลับไปแหล่ง Twelve Data หรือ Demo เพื่อดูพาเนลนี้'
+      :S.dxyError?('ดึงตัวแทนดอลลาร์ไม่สำเร็จ: <b style="color:var(--bear)">'+S.dxyError+'</b>'+(/credit|limit|429/i.test(S.dxyError)?' — ติด rate limit ของ Twelve Data ลองรอ ~1 นาทีแล้วกดโหลดใหม่':' — ลองกดโหลดใหม่'))
+      :'กำลังรอข้อมูล (ยังไม่ได้กดโหลดด้วยแหล่ง Twelve Data)';
+    if(charts['dxyChart']){charts['dxyChart'].destroy();delete charts['dxyChart'];}
+    return;
+  }
+  const n=Math.min(c.length,dxy.length,150);
+  const goldWin=c.slice(-n),dxyWin=dxy.slice(-n);
+  const g0=goldWin[0].close,d0=dxyWin[0].close;
+  const goldNorm=goldWin.map(k=>k.close/g0*100),dxyNorm=dxyWin.map(k=>k.close/d0*100);
+  const corr=pearson(pctReturns(goldWin.map(k=>k.close)),pctReturns(dxyWin.map(k=>k.close)));
+  const labels=goldWin.map(k=>shortDate(k.datetime));
+  makeChart('dxyChart',{type:'line',data:{labels,datasets:[
+    {label:'ทอง (normalize)',data:goldNorm,borderColor:GOLDB,borderWidth:1.8,pointRadius:0,tension:.15},
+    {label:'Dollar proxy (normalize)',data:dxyNorm,borderColor:BEAR,borderWidth:1.4,pointRadius:0,tension:.15},
+  ]},options:baseOpts({plugins:{legend:{display:true,labels:{boxWidth:10,boxHeight:10,font:{size:10}}}}})});
+  const interp=corr==null?'ข้อมูลไม่พอสำหรับคำนวณ':
+    corr<-0.5?'สหสัมพันธ์ '+corr.toFixed(2)+' → ทองสวนดอลลาร์ชัดเจนช่วงนี้ (ปรกติของทอง)':
+    corr>0.3?'สหสัมพันธ์ '+corr.toFixed(2)+' → ทองวิ่งตามดอลลาร์ ผิดปรกติ อาจมีปัจจัย risk-off ร่วม':
+    'สหสัมพันธ์ '+corr.toFixed(2)+' → ความสัมพันธ์อ่อน ช่วงนี้น่าจะมีปัจจัยอื่นแทรก';
+  note.innerHTML='<b>สหสัมพันธ์ (ผลตอบแทนรายแท่ง):</b> '+interp+' · กราฟ normalize ทั้งคู่เริ่มที่ 100 ดูทิศทางเทียบกัน ไม่ใช่ราคาจริง';
+}
+
+function updateHistory(c,r){
+  const date=(c[c.length-1].datetime||'').slice(0,10);if(!date)return;
+  const idx=S.history.findIndex(h=>h.date===date);
+  const entry={date,score:r.score,label:r.label,cls:r.cls,close:c[c.length-1].close};
+  if(idx>=0)S.history[idx]=entry;else S.history.push(entry);
+  S.history.sort((a,b)=>a.date.localeCompare(b.date));
+  if(S.history.length>180)S.history=S.history.slice(-180);
+  store('history',S.history);
+}
+function renderHistory(){
+  const h=S.history;$('histCount').textContent=h.length+' รายการ';
+  const recent=h.slice(-60);
+  makeChart('histChart',{type:'line',data:{labels:recent.map(x=>x.date.slice(5)),datasets:[
+    {data:recent.map(x=>x.score),borderWidth:1.8,pointRadius:0,tension:.2,fill:true,backgroundColor:'rgba(224,179,74,.06)',borderColor:GOLDB,segment:{borderColor:ctx=>ctx.p1.parsed.y<0?BEAR:BULL}},
+    {data:recent.map(()=>0),borderColor:LINE,borderWidth:1,pointRadius:0},
+  ]},options:baseOpts({scales:{x:noGrid,y:{...noGrid,min:-100,max:100}}})});
+  const tb=$('histTable').querySelector('tbody');const last14=h.slice(-14).reverse();
+  tb.innerHTML=last14.length?last14.map(x=>{const col=x.cls==='bull'?BULL:x.cls==='bear'?BEAR:NEU;
+    return `<tr><td>${x.date}</td><td style="color:${col}">${x.label}</td><td class="mono" style="color:${col}">${x.score>0?'+':''}${x.score.toFixed(0)}</td></tr>`;
+  }).join(''):'<tr><td colspan="3" style="text-align:center;color:var(--txt-faint);padding:20px">ยังไม่มีประวัติ — โหลดข้อมูลสักครั้งเพื่อเริ่มเก็บ</td></tr>';
+}
+
+function renderGSR(c){
+  const gld=S.gldCandles,slv=S.slvCandles;const note=$('gsrNote');
+  if(!gld||!slv||gld.length<10||slv.length<10){
+    note.innerHTML=S.source==='csv'?'CSV ไม่มีข้อมูล GLD/SLV ในตัว — สลับไปแหล่ง Twelve Data หรือ Demo'
+      :S.gsrError?('ดึงข้อมูล GLD/SLV ไม่สำเร็จ: <b style="color:var(--bear)">'+S.gsrError+'</b>'+(/credit|limit|429/i.test(S.gsrError)?' — ติด rate limit ของ Twelve Data ลองรอ ~1 นาทีแล้วกดโหลดใหม่':' — ลองกดโหลดใหม่'))
+      :'กำลังรอข้อมูล (ยังไม่ได้กดโหลดด้วยแหล่ง Twelve Data)';
+    if(charts['gsrChart']){charts['gsrChart'].destroy();delete charts['gsrChart'];}
+    return;
+  }
+  const n=Math.min(gld.length,slv.length,150);
+  const gldWin=gld.slice(-n),slvWin=slv.slice(-n);
+  const ratio=gldWin.map((k,i)=>k.close/slvWin[i].close);
+  const cur=ratio[ratio.length-1];
+  const labels=gldWin.map(k=>shortDate(k.datetime));
+  makeChart('gsrChart',{type:'line',data:{labels,datasets:[
+    {data:ratio,borderColor:GOLDB,borderWidth:1.8,pointRadius:0,tension:.15,fill:true,backgroundColor:'rgba(224,179,74,.06)'},
+  ]},options:baseOpts()});
+  const interp=cur>11?'GLD แพงเทียบ SLV กว่าปรกติของคู่นี้ — อาจสะท้อนภาวะหลีกเลี่ยงความเสี่ยง (risk-off)':cur<9?'SLV แพงเทียบ GLD กว่าปรกติของคู่นี้ — อาจเป็นช่วง risk-on/เก็งกำไรโลหะหนัก':'อยู่ในช่วงปรกติของคู่นี้';
+  note.innerHTML='<b>GLD÷SLV ปัจจุบัน: '+cur.toFixed(2)+'</b> · '+interp+' · <b style="color:var(--gold-bright)">⚠️ ไม่ใช่</b>ค่า Gold/Silver Ratio มาตรฐาน (XAU/XAG จริงอยู่ราว 80-90) — Twelve Data แพลนฟรีไม่ปล่อย XAG/USD ให้ จึงใช้สัดส่วนราคา ETF (GLD÷SLV) แทน เพื่อดู<u>ทิศทาง</u>การเปลี่ยนแปลงเชิงสัมพัทธ์ทอง-เงินเท่านั้น ตัวเลขจะไม่ตรงกับ ratio มาตรฐานที่คุ้นเคย';
+}
+
+function renderAccuracy(){
+  const acc=computeAccuracy(S.history,3);
+  if(acc.overallTotal<5){$('accBody').innerHTML='<div class="empty">ต้องสะสมประวัติสัญญาณก่อนถึงจะวัดความแม่นยำได้แม่นยำ (ตอนนี้มีข้อมูลพอประเมินได้ '+acc.overallTotal+' ครั้ง ต้องการ ≥5)</div>';return;}
+  $('accBody').innerHTML=`
+    <div class="mtf-row"><div class="tf" style="color:${BULL}">บอกขึ้น (bull)</div><div class="sc">${acc.bullAcc==null?'N/A':acc.bullAcc.toFixed(0)+'% ถูก'} <span style="color:var(--txt-faint)">(${acc.bullHit}/${acc.bullTotal})</span></div></div>
+    <div class="mtf-row"><div class="tf" style="color:${BEAR}">บอกลง (bear)</div><div class="sc">${acc.bearAcc==null?'N/A':acc.bearAcc.toFixed(0)+'% ถูก'} <span style="color:var(--txt-faint)">(${acc.bearHit}/${acc.bearTotal})</span></div></div>
+    <div class="mtf-row"><div class="tf">โดยรวม</div><div class="sc" style="color:${GOLDB}">${acc.overallAcc.toFixed(0)}% ถูก <span style="color:var(--txt-faint)">(${acc.overallHit}/${acc.overallTotal})</span></div></div>
+    <div class="hint" style="margin-top:10px">วัดจาก: ถ้า regime บอกขึ้น/ลง แล้วราคา 3 entry ถัดมา (≈3 วันที่เปิดแอพ) ไปทางที่บอกจริงไหม — ยิ่งมีประวัติสะสมมาก ยิ่งแม่นยำขึ้น</div>`;
+}
+
+function renderPriceAlerts(){
+  const list=S.priceAlerts;
+  $('paList').innerHTML=list.length?list.map(a=>`
+    <div class="alert-row"><span>${a.triggered?'✅':'🎯'}</span>
+    <div style="flex:1">${a.dir==='above'?'ขึ้นถึง':'ลงถึง'} <b class="mono">${fmt(a.price)}</b>${a.triggered?' — เตือนแล้ว':''}</div>
+    <button class="tx-del" data-id="${a.id}">ลบ</button></div>`).join('')
+    :'<div class="empty">ยังไม่มีการตั้งเตือนราคา</div>';
+}
+
+function buildJournalSummary(){
+  const c=S.candles;if(!c.length)return null;
+  const last=c[c.length-1];const r=regime(c);if(!r)return null;
+  const obv=calcOBV(c),mfi=calcMFI(c,14);
+  const divs=findDivergences(c,obv,mfi).map(d=>({...d,recent:d.i>=c.length-3}));
+  const vp=volProfile(c.slice(-180));
+  const vpPos=vp?(last.close>vp.vah?'above':last.close<vp.val?'below':'in'):null;
+  const mtf=mtfConfluence(c,S.interval);
+  let cotZ=null;
+  if(S.cot.length){const d=S.cot.slice().sort((a,b)=>a.date.localeCompare(b.date));const cnet=d.map(x=>x.cl-x.cs);const mean=cnet.reduce((a,b)=>a+b,0)/cnet.length;const sd=Math.sqrt(cnet.reduce((a,b)=>a+(b-mean)**2,0)/cnet.length)||1;cotZ=(cnet[cnet.length-1]-mean)/sd;}
+  const master=computeMasterSignal({mainScore:r.score,mtfTiers:mtf,divs,vpPos,cotZ});
+  return{datetime:last.datetime,symbol:S.symbol,price:last.close,regimeLabel:r.label,regimeScore:r.score,masterLabel:master.label,masterScore:master.score,vpPos};
+}
+function journalSummaryText(j){
+  return `[AURUM FLOW] ${j.datetime} · ${j.symbol}\nราคา: ${fmt(j.price)}\nRegime: ${j.regimeLabel} (${j.regimeScore>0?'+':''}${j.regimeScore.toFixed(0)})\nสัญญาณรวม: ${j.masterLabel} (${j.masterScore>0?'+':''}${j.masterScore.toFixed(0)})\nVolume Profile: ราคาอยู่${j.vpPos==='above'?'เหนือ':j.vpPos==='below'?'ใต้':'ใน'} Value Area`;
+}
+async function copyJournal(){
+  const j=buildJournalSummary();if(!j){toast('ยังไม่มีข้อมูลพอ',true);return;}
+  const text=journalSummaryText(j);
+  try{await navigator.clipboard.writeText(text);toast('คัดลอกสรุปแล้ว ✓');}
+  catch(e){try{const ta=document.createElement('textarea');ta.value=text;document.body.appendChild(ta);ta.select();document.execCommand('copy');document.body.removeChild(ta);toast('คัดลอกสรุปแล้ว ✓');}catch(e2){toast('คัดลอกไม่สำเร็จ — เบราว์เซอร์บล็อก clipboard',true);}}
+}
+function saveJournalRow(){
+  const j=buildJournalSummary();if(!j){toast('ยังไม่มีข้อมูลพอ',true);return;}
+  S.journalLog.push(j);if(S.journalLog.length>500)S.journalLog=S.journalLog.slice(-500);
+  store('journalLog',S.journalLog);$('jCount').textContent=S.journalLog.length;toast('บันทึกแถวลง CSV log แล้ว ('+S.journalLog.length+' แถว)');
+}
+function downloadJournal(){
+  if(!S.journalLog.length){toast('ยังไม่มีแถวที่บันทึกไว้ — กด "บันทึกแถวลง CSV" ก่อน',true);return;}
+  const header=['datetime','symbol','price','regime_label','regime_score','master_label','master_score','vp_position'];
+  const rows=[header,...S.journalLog.map(j=>[j.datetime,j.symbol,j.price,j.regimeLabel,j.regimeScore.toFixed(1),j.masterLabel,j.masterScore.toFixed(1),j.vpPos])];
+  downloadCSV('aurum-flow-journal.csv',rows);toast('ดาวน์โหลด CSV แล้ว');
+}
+
+function pushAlert(a){
+  S.alerts.unshift({...a,ts:new Date().toLocaleString('th-TH',{hour:'2-digit',minute:'2-digit',day:'2-digit',month:'2-digit'})});
+  if(S.alerts.length>30)S.alerts.length=30;
+  store('alerts',S.alerts);S.unread=(S.unread||0)+1;renderBell();
+  if('Notification' in window && Notification.permission==='granted' && document.hidden){try{new Notification('AURUM FLOW',{body:a.msg});}catch(e){}}
+}
+function renderBell(){
+  const badge=$('bellBadge');
+  if(S.unread>0){badge.style.display='flex';badge.textContent=S.unread>9?'9+':S.unread;}else{badge.style.display='none';}
+  $('bellList').innerHTML=S.alerts.length?S.alerts.map(a=>`<div class="alert-row"><span>${a.icon}</span><div style="flex:1">${a.msg}</div><span class="tm">${a.ts}</span></div>`).join('')
+    :'<div class="empty">ยังไม่มีแจ้งเตือน — จะขึ้นเมื่อ regime เปลี่ยน, ราคาตัด VWAP, หรือเจอ divergence ใหม่</div>';
+}
+
+function tile(k,v,sub,cls,bigSub){
+  const col=cls==='bull'?BULL:cls==='bear'?BEAR:cls==='neu'?NEU:'';
+  const subHtml=sub?(bigSub?`<div class="v" style="font-size:15px;color:${col}">${sub}</div>`:`<div style="font-size:11px;color:${col};margin-top:3px">${sub}</div>`):'';
+  return `<div class="stat"><div class="k">${k}</div>${v?`<div class="v">${v}</div>`:''}${subHtml}</div>`;
+}
+
+/* ============ COT ============ */
+function renderCOT(){
+  const d=S.cot.slice().sort((a,b)=>a.date.localeCompare(b.date));
+  $('cotCount').textContent=d.length+' สัปดาห์';
+  const tb=$('cotTable').querySelector('tbody');
+  // z-score of commercial net
+  const cnet=d.map(x=>x.cl-x.cs);const mean=cnet.reduce((a,b)=>a+b,0)/(cnet.length||1);
+  const sd=Math.sqrt(cnet.reduce((a,b)=>a+(b-mean)**2,0)/(cnet.length||1))||1;
+  tb.innerHTML=d.length?d.slice().reverse().map((x,ri)=>{const i=d.length-1-ri;const cn=x.cl-x.cs,sn=x.ll-x.ls,z=(cn-mean)/sd;
+    return `<tr><td>${x.date}</td><td class="mono">${fmtK(x.oi)}</td><td class="mono" style="color:${cn>=0?BULL:BEAR}">${cn>=0?'+':''}${fmtK(cn)}</td>
+    <td class="mono" style="color:${sn>=0?BULL:BEAR}">${sn>=0?'+':''}${fmtK(sn)}</td><td class="mono">${z.toFixed(2)}</td>
+    <td><button class="tx-del" data-i="${x.id}">ลบ</button></td></tr>`;}).join('')
+    :'<tr><td colspan="6" style="text-align:center;color:var(--txt-faint);padding:24px">ยังไม่มีข้อมูล — กรอกด้านบนหรือกด "ใส่ข้อมูลตัวอย่าง"</td></tr>';
+
+  // tiles
+  if(d.length){const last=d[d.length-1];const cn=last.cl-last.cs,sn=last.ll-last.ls,z=(cn-mean)/sd;
+    let sig=z<-1.3?'Comm long สุดขั้ว · มักใกล้ก้น':z>1.3?'Comm short หนัก · ระวังยอด':'ยังไม่สุดขั้ว';
+    $('cotTiles').innerHTML=[
+      tile('Open Interest',fmtK(last.oi),last.date,''),
+      tile('Commercial Net',(cn>=0?'+':'')+fmtK(cn),cn>=0?'net long':'net short',cn>=0?'bull':'bear'),
+      tile('Large Spec Net',(sn>=0?'+':'')+fmtK(sn),sn>=0?'net long':'net short',sn>=0?'bull':'bear'),
+      tile('z-score Comm',z.toFixed(2),sig,z<-1.3?'bull':z>1.3?'bear':'neu',true),
+    ].join('');
+  }else $('cotTiles').innerHTML=['Open Interest','Commercial Net','Large Spec Net','z-score'].map(k=>tile(k,'—','','')).join('');
+
+  const labels=d.map(x=>x.date.slice(5));
+  makeChart('cotChart',{type:'line',data:{labels,datasets:[
+    {label:'Commercial',data:d.map(x=>x.cl-x.cs),borderColor:GOLDB,borderWidth:1.8,pointRadius:0,tension:.1,fill:true,backgroundColor:'rgba(224,179,74,.06)'},
+    {label:'Large Spec',data:d.map(x=>x.ll-x.ls),borderColor:BULL,borderWidth:1.6,pointRadius:0,tension:.1},
+    {data:d.map(()=>0),borderColor:LINE,borderWidth:1,pointRadius:0},
+  ]},options:baseOpts({plugins:{legend:{display:true,labels:{boxWidth:10,boxHeight:10,font:{size:10}}},tooltip:baseOpts().plugins.tooltip}})});
+  makeChart('oiChart',{type:'bar',data:{labels,datasets:[{data:d.map(x=>x.oi),backgroundColor:'#6b5a35',borderWidth:0,barPercentage:.7}]},options:baseOpts()});
+  store('cot',S.cot);
+}
+
+/* ============ DATA SOURCES ============ */
+function genDemo(){
+  const n=240,out=[];let price=2350,t=Date.now()-n*3600*1000;
+  let trend=0.0003,vola=8,regimeT=0;
+  for(let i=0;i<n;i++){
+    if(i%40===0){regimeT=Math.random();trend=(regimeT<.35?-1:regimeT>.65?1:0.15)*(0.0002+Math.random()*0.0006);vola=6+Math.random()*8;}
+    const drift=price*trend;const o=price;
+    const noise=(Math.random()-.5)*vola*2;const close=o+drift+noise;
+    const high=Math.max(o,close)+Math.random()*vola;const low=Math.min(o,close)-Math.random()*vola;
+    const baseVol=8000+Math.random()*6000;const move=Math.abs(close-o);const vol=Math.round(baseVol*(1+move/vola*1.4)*(0.7+Math.random()*0.6));
+    out.push({datetime:new Date(t+i*3600*1000).toISOString().replace('T',' ').slice(0,16),open:+o.toFixed(2),high:+high.toFixed(2),low:+low.toFixed(2),close:+close.toFixed(2),volume:vol});
+    price=close;
+  }
+  return out;
+}
+
+async function tdFetch(symbol,interval,outputsize=300){
+  const url=`https://api.twelvedata.com/time_series?symbol=${encodeURIComponent(symbol)}&interval=${interval}&outputsize=${outputsize}&apikey=${S.apiKey}`;
+  const res=await fetch(url);const j=await res.json();
+  if(j.status==='error'||!j.values)throw new Error(j.message||'API error');
+  return j.values.map(v=>({datetime:v.datetime,open:+v.open,high:+v.high,low:+v.low,close:+v.close,volume:+(v.volume||0)})).reverse();
+}
+async function fetchTwelve(){
+  if(!S.apiKey){toast('ใส่ API key ก่อน',true);return null;}
+  const c=await tdFetch(S.symbol,S.interval,300);
+  const noVol=c.every(k=>!k.volume);
+  if(noVol){c.forEach((k,i)=>{k.volume=i?Math.round(Math.abs(k.close-c[i-1].close)*5000+1000):1000;});toast('สัญลักษณ์นี้ไม่มีวอลุ่มจริง — ใช้ค่าประมาณจาก range (ลองใช้ GLD แทน)',true);}
+  return c;
+}
+async function fetchDXYSeries(){const raw=await tdFetch('EUR/USD',S.interval,300);return raw.map(invertCandle);}
+async function fetchGLDSeries(){return await tdFetch('GLD',S.interval,300);}
+async function fetchSLVSeries(){return await tdFetch('SLV',S.interval,300);}
+function genDemoDXY(goldCandles){
+  const out=[];let v=99.5;
+  goldCandles.forEach((k,i)=>{
+    const goldRet=i?(k.close-goldCandles[i-1].close)/goldCandles[i-1].close:0;
+    const dMove=-goldRet*0.5+(Math.random()-.5)*0.0015;
+    v=v*(1+dMove);
+    out.push({datetime:k.datetime,open:v,high:v*1.0006,low:v*0.9994,close:v,volume:0});
+  });
+  return out;
+}
+// GLD/SLV จำลองสเกล ETF จริง (GLD ≈ ราคาทอง/10, SLV ≈ ราคาเงินตรงๆ) ให้ ratio ออกมาแถว 9-11 — ไม่ชนกับเลข ratio มาตรฐาน 80-90 ของ XAU/XAG ตัวจริง
+function genDemoGLD(goldCandles){return goldCandles.map(k=>({datetime:k.datetime,open:k.open/10,high:k.high/10,low:k.low/10,close:k.close/10,volume:0}));}
+function genDemoSLV(goldCandles){
+  const out=[];let ratio=10;
+  goldCandles.forEach((k,i)=>{
+    ratio+=(Math.random()-.5)*0.08;ratio=Math.max(8,Math.min(13,ratio));
+    const v=(k.close/10)/ratio;
+    out.push({datetime:k.datetime,open:v,high:v*1.006,low:v*0.994,close:v,volume:0});
+  });
+  return out;
+}
+
+function parseCSV(text){
+  const lines=text.trim().split(/\r?\n/).filter(l=>l.trim());
+  if(!lines.length)throw new Error('ไฟล์ว่าง');
+  const delim=lines[0].includes('\t')?'\t':lines[0].includes(';')?';':',';
+  let start=0;const first=lines[0].split(delim);
+  if(isNaN(parseFloat(first[first.length-1]))||/date|time|open|close|<|symbol/i.test(lines[0]))start=1;
+  const out=[];
+  for(let i=start;i<lines.length;i++){
+    const p=lines[i].split(delim).map(s=>s.trim().replace(/^["']|["']$/g,''));
+    if(p.length<5)continue;
+    let dt,o,h,l,cl,v;
+    const c0=p[0],c1=p[1];
+    if(/[:]/.test(c1)&&/[-.\/]/.test(c0)){ // date | time | o h l c [tickvol vol]
+      dt=c0.replace(/\./g,'-')+' '+c1;o=+p[2];h=+p[3];l=+p[4];cl=+p[5];
+      v=+(p[6]||0); const rv=+(p[7]||0); if(!v&&rv)v=rv; if(rv&&v&&rv>v)v=v; // prefer tickvol(col6); keep if real present
+    } else { // datetime | o h l c [vol]
+      dt=c0;o=+p[1];h=+p[2];l=+p[3];cl=+p[4];v=+(p[5]||0);
+    }
+    if(isNaN(o)||isNaN(cl))continue;
+    out.push({datetime:dt,open:o,high:h,low:l,close:cl,volume:v||0});
+  }
+  if(out.length<5)throw new Error('แปลงข้อมูลได้น้อยเกินไป ('+out.length+' แท่ง) — เช็คฟอร์แมต');
+  if(out.every(k=>!k.volume))out.forEach((k,i)=>k.volume=i?Math.round(Math.abs(k.close-out[i-1].close)*5000+1000):1000);
+  return out.slice(-400);
+}
+
+async function loadData(){
+  $('loadBtn').textContent='กำลังโหลด…';
+  try{
+    if(S.source==='demo'){S.candles=genDemo();S.dxyCandles=genDemoDXY(S.candles);S.gldCandles=genDemoGLD(S.candles);S.slvCandles=genDemoSLV(S.candles);S.dxyError=null;S.gsrError=null;setSrcUI('demo','Demo data');}
+    else if(S.source==='api'){const c=await fetchTwelve();if(!c)return;S.candles=c;
+      try{S.dxyCandles=await fetchDXYSeries();S.dxyError=null;}catch(e){S.dxyCandles=null;S.dxyError=e.message;}
+      try{
+        S.gldCandles=S.symbol==='GLD'?c:await fetchGLDSeries();
+        S.slvCandles=await fetchSLVSeries();
+        S.gsrError=null;
+      }catch(e){S.gldCandles=null;S.slvCandles=null;S.gsrError=e.message;}
+      setSrcUI('live',S.symbol+' · live');}
+    else if(S.source==='csv'){if(!S.csvData){toast('ยังไม่ได้เลือกไฟล์ CSV',true);return;}S.candles=S.csvData;S.dxyCandles=null;S.gldCandles=null;S.slvCandles=null;S.dxyError=null;S.gsrError=null;setSrcUI('live','CSV · '+S.csvData.length+' แท่ง');}
+    renderAll();toast('โหลดแล้ว '+S.candles.length+' แท่ง');
+    checkPriceAlertsNow();
+  }catch(e){toast('โหลดไม่สำเร็จ: '+e.message,true);}
+  finally{$('loadBtn').textContent='โหลด';}
+}
+function checkPriceAlertsNow(){
+  if(!S.candles.length)return;
+  const fired=checkPriceAlerts(S.priceAlerts,S.candles[S.candles.length-1].close);
+  fired.forEach(a=>pushAlert({type:'price',icon:'🎯',msg:'ราคาแตะเป้าที่ตั้งไว้: '+(a.dir==='above'?'ขึ้นถึง':'ลงถึง')+' '+fmt(a.price)}));
+  if(fired.length){store('priceAlerts',S.priceAlerts);renderPriceAlerts();}
+}
+function setSrcUI(state,label){const d=$('srcDot');d.className='dot '+(state==='live'?'live':'demo');$('srcLabel').textContent=label;}
+
+/* ============ CFTC FETCH ============ */
+// CFTC Public Reporting (Socrata) · dataset 6dca-aqww = Legacy Futures-Only
+// Gold (COMEX) contract market code = 088691 · field names verified vs dataset schema
+const CFTC_LABEL='ดึง Gold COT จาก CFTC';
+async function fetchCFTC(){
+  const btn=$('cotFetch');btn.textContent='กำลังดึง…';btn.disabled=true;
+  const base='https://publicreporting.cftc.gov/resource/6dca-aqww.json';
+  const url=base
+    +'?$where='+encodeURIComponent("cftc_contract_market_code='088691'")
+    +'&$order='+encodeURIComponent('report_date_as_yyyy_mm_dd DESC')
+    +'&$limit=26';
+  try{
+    const res=await fetch(url,{headers:{Accept:'application/json'}});
+    if(!res.ok)throw new Error('HTTP '+res.status);
+    const rows=await res.json();
+    if(!Array.isArray(rows)||!rows.length)throw new Error('ไม่พบข้อมูลทอง');
+    let added=0;
+    rows.forEach(r=>{
+      const date=String(r.report_date_as_yyyy_mm_dd||'').slice(0,10);
+      if(!/^\d{4}-\d{2}-\d{2}$/.test(date))return;
+      if(S.cot.some(x=>x.date===date))return;
+      S.cot.push({id:Date.now()+Math.random(),date,
+        oi:+r.open_interest_all||0,
+        cl:+r.comm_positions_long_all||0, cs:+r.comm_positions_short_all||0,
+        ll:+r.noncomm_positions_long_all||0, ls:+r.noncomm_positions_short_all||0});
+      added++;
+    });
+    renderCOT();
+    toast(added?('✓ ดึง Gold COT มา '+added+' สัปดาห์จาก CFTC'):'ข้อมูลเป็นปัจจุบันแล้ว');
+  }catch(e){
+    const blocked=/Failed to fetch|NetworkError|CORS|Load failed/i.test(e.message);
+    toast(blocked?'ดึงไม่ได้ (เน็ต/เบราว์เซอร์บล็อก) — ลองใหม่ หรือกรอกมือ':'ดึงไม่สำเร็จ: '+e.message,true);
+  }finally{btn.textContent=CFTC_LABEL;btn.disabled=false;}
+}
+
+/* ============ HELPERS ============ */
+function shortDate(s){if(!s)return'';const d=String(s);if(d.length<=10)return d.slice(5);return d.slice(5,10)+' '+d.slice(11,16);}
+
+/* ============ EVENTS ============ */
+$('tabs').addEventListener('click',e=>{const t=e.target.closest('.tab');if(!t)return;
+  document.querySelectorAll('.tab').forEach(x=>x.classList.remove('on'));t.classList.add('on');
+  document.querySelectorAll('.panel').forEach(x=>x.classList.remove('on'));$('p-'+t.dataset.p).classList.add('on');});
+
+$('loadBtn').onclick=loadData;
+$('symSel').onchange=e=>{S.symbol=e.target.value;};
+$('tfSel').onchange=e=>{S.interval=e.target.value;};
+
+// source modal
+$('srcBtn').onclick=()=>{$('srcModal').classList.add('on');S.pendingSrc=S.source;updateSrcSeg();};
+$('srcCancel').onclick=()=>$('srcModal').classList.remove('on');
+$('srcModal').onclick=e=>{if(e.target.id==='srcModal')$('srcModal').classList.remove('on');};
+$('srcSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.pendingSrc=b.dataset.s;updateSrcSeg();});
+function updateSrcSeg(){document.querySelectorAll('#srcSeg button').forEach(b=>b.classList.toggle('on',b.dataset.s===S.pendingSrc));
+  $('srcApi').style.display=S.pendingSrc==='api'?'block':'none';
+  $('srcCsv').style.display=S.pendingSrc==='csv'?'block':'none';}
+$('srcSave').onclick=()=>{S.source=S.pendingSrc;if(S.source==='api'){S.apiKey=$('apiKey').value.trim();store('key',S.apiKey);}store('source',S.source);$('srcModal').classList.remove('on');loadData();};
+$('dropZone').onclick=()=>$('csvInput').click();
+$('csvInput').onchange=e=>{const f=e.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{try{S.csvData=parseCSV(rd.result);$('csvInfo').innerHTML='✓ อ่านได้ <b style="color:var(--bull-bright)">'+S.csvData.length+'</b> แท่ง · '+f.name;}catch(err){$('csvInfo').innerHTML='<span style="color:var(--bear)">✗ '+err.message+'</span>';S.csvData=null;}};rd.readAsText(f);};
+
+// COT events
+$('cotAdd').onclick=()=>{
+  const date=$('cDate').value;if(!date){toast('ใส่วันที่ก่อน',true);return;}
+  if(S.cot.some(x=>x.date===date)){toast('สัปดาห์นี้มีแล้ว',true);return;}
+  S.cot.push({id:Date.now()+Math.random(),date,oi:+$('cOI').value||0,cl:+$('cCL').value||0,cs:+$('cCS').value||0,ll:+$('cLL').value||0,ls:+$('cLS').value||0});
+  ['cOI','cCL','cCS','cLL','cLS'].forEach(id=>$(id).value='');renderCOT();toast('เพิ่มแล้ว');};
+$('cotFetch').onclick=fetchCFTC;
+$('cotSeed').onclick=()=>{const base=new Date();const seed=[];let oi=475000,cn=-180000,sn=185000;
+  for(let i=11;i>=0;i--){const dt=new Date(base);dt.setDate(dt.getDate()-i*7);const date=dt.toISOString().slice(0,10);
+    cn+=(Math.random()-.48)*22000;sn=-cn+(Math.random()-.5)*30000;oi+=(Math.random()-.5)*25000;
+    const cl=Math.round(140000+Math.max(0,cn)),cs=Math.round(140000-Math.min(0,cn)),ll=Math.round(120000+Math.max(0,sn)),ls=Math.round(120000-Math.min(0,sn));
+    if(!S.cot.some(x=>x.date===date))S.cot.push({id:Date.now()+Math.random()+i,date,oi:Math.round(oi),cl,cs,ll,ls});}
+  renderCOT();toast('ใส่ข้อมูลตัวอย่างแล้ว');};
+$('cotTable').addEventListener('click',e=>{const b=e.target.closest('.tx-del');if(!b)return;S.cot=S.cot.filter(x=>String(x.id)!==b.dataset.i);renderCOT();});
+
+// bell / alerts
+$('bellBtn').onclick=e=>{e.stopPropagation();$('bellDrop').classList.toggle('on');S.unread=0;renderBell();};
+$('bellDrop').onclick=e=>e.stopPropagation();
+document.addEventListener('click',()=>{$('bellDrop').classList.remove('on');});
+$('bellNotifToggle').onclick=()=>{
+  if(!('Notification' in window)){toast('เบราว์เซอร์นี้ไม่รองรับการแจ้งเตือนเดสก์ท็อป',true);return;}
+  Notification.requestPermission().then(p=>{toast(p==='granted'?'เปิดแจ้งเตือนเดสก์ท็อปแล้ว':'ไม่ได้รับอนุญาต — ดูในนี้แทนได้',p!=='granted');});
+};
+
+// auto-refresh
+function setupAutoRefresh(){
+  if(autoTimer){clearInterval(autoTimer);autoTimer=null;}
+  if(S.autoMin>0)autoTimer=setInterval(loadData,S.autoMin*60*1000);
+}
+$('autoSel').onchange=e=>{S.autoMin=+e.target.value;store('autoMin',S.autoMin);setupAutoRefresh();toast(S.autoMin>0?('ตั้ง auto-refresh ทุก '+S.autoMin+' นาที'):'ปิด auto-refresh');};
+
+// pivot mode toggle
+document.querySelectorAll('.pivBtn').forEach(b=>b.addEventListener('click',()=>{
+  S.pivotMode=b.dataset.m;
+  document.querySelectorAll('.pivBtn').forEach(x=>x.classList.toggle('on',x.dataset.m===S.pivotMode));
+  if(S.candles.length)renderRegime(S.candles);
+}));
+
+// custom price alerts
+$('paAdd').onclick=()=>{
+  const price=+$('paPrice').value;if(!price||price<=0){toast('ใส่ราคาที่ถูกต้อง',true);return;}
+  const dir=$('paDir').value;
+  S.priceAlerts.push({id:Date.now()+Math.random(),price,dir,triggered:false});
+  store('priceAlerts',S.priceAlerts);$('paPrice').value='';renderPriceAlerts();toast('ตั้งเตือนแล้ว');
+};
+$('paList').addEventListener('click',e=>{const b=e.target.closest('.tx-del');if(!b)return;S.priceAlerts=S.priceAlerts.filter(a=>String(a.id)!==b.dataset.id);store('priceAlerts',S.priceAlerts);renderPriceAlerts();});
+
+// journal export
+$('jCopy').onclick=copyJournal;
+$('jSave').onclick=saveJournalRow;
+$('jDownload').onclick=downloadJournal;
+
+/* ============ INIT ============ */
+(function init(){
+  S.apiKey=store('key')||'';S.source=store('source')||'demo';S.cot=store('cot')||[];
+  S.alerts=store('alerts')||[];S.history=store('history')||[];S.autoMin=store('autoMin')||0;
+  S.priceAlerts=store('priceAlerts')||[];S.journalLog=store('journalLog')||[];
+  if(S.apiKey)$('apiKey').value=S.apiKey;
+  S.symbol=$('symSel').value;S.interval=$('tfSel').value;
+  $('autoSel').value=String(S.autoMin);
+  $('jCount').textContent=S.journalLog.length;
+  if(S.source==='api'&&!S.apiKey)S.source='demo';
+  S.pendingSrc=S.source;
+  S.candles=genDemo();S.dxyCandles=genDemoDXY(S.candles);S.gldCandles=genDemoGLD(S.candles);S.slvCandles=genDemoSLV(S.candles);
+  renderAll();renderCOT();renderBell();setupAutoRefresh();
+  if(S.source==='demo')setSrcUI('demo','Demo data');
+})();
+</script>
+</body>
+</html>
